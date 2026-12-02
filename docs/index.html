@@ -166,7 +166,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .op a.esc{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .op .esc.off{border-color:var(--linha);color:var(--cinza);cursor:default;background:#fff}
 .op.sel{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
-.op{cursor:pointer;user-select:none}
+.op{cursor:default}
 .op.off{cursor:default}
 .op .ck{width:26px;height:26px;border-radius:50%;border:2px solid #c5d3d0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:900;flex:none}
 .op.sel .ck{background:var(--verde);border-color:var(--verde)}
@@ -380,8 +380,8 @@ footer img{height:40px}
 <!-- SIMULADOR -->
 <section class="sec sim" id="simulador">
   <div class="wrap">
-    <div class="cab-sec"><span class="olho">Monte seu orçamento</span><h2>Qual piso combina com você?</h2><p>Informe a área, escolha a linha que mais te agradou e nós montamos a proposta completa, já com outras opções lado a lado para comparar.</p></div>
-    <div class="etapas"><span><i>1</i>Informe a área</span><span><i>2</i>Escolha a linha</span><span><i>3</i>Peça pelo WhatsApp</span></div>
+    <div class="cab-sec"><span class="olho">Monte seu orçamento</span><h2>Qual piso combina com você?</h2><p>Informe a área e veja algumas linhas que podem combinar com você. Na proposta, o mesmo orçamento vem calculado em várias linhas, lado a lado, para comparar.</p></div>
+    <div class="etapas"><span><i>1</i>Informe a área</span><span><i>2</i>Veja as linhas</span><span><i>3</i>Peça pelo WhatsApp</span></div>
     <div class="sim-caixa">
       <div class="sim-form">
         <h3>Seu ambiente</h3>
@@ -395,7 +395,7 @@ footer img{height:40px}
         <div class="seg" id="imovel"><button type="button" data-i="vazio" aria-pressed="true">Vazio</button><button type="button" data-i="moveis" aria-pressed="false">Com móveis</button></div>
       </div>
       <div>
-        <p class="sim-dica">Toque na linha que mais te agradou. Se ainda não sabe, pode pedir sem escolher.</p>
+        <p class="sim-dica">Algumas linhas possíveis para o seu ambiente. A proposta chega com várias delas para você comparar.</p>
         <div class="sim-res" id="res"></div>
         <a class="btn btn-rosa sim-btn" id="whats-geral" target="_blank" rel="noopener" href="#">Pedir orçamento no WhatsApp</a>
         <p class="sim-aviso">A proposta chega com piso, instalação, rodapé e acabamentos, e é confirmada depois da visita técnica.</p>
@@ -531,7 +531,7 @@ footer img{height:40px}
       <h2 style="margin-top:10px">Receba a sua proposta completa</h2>
       <div class="passos">
         <div><i>1</i><p><b>Você preenche e manda pelo WhatsApp.</b> A mensagem já vai pronta, leva menos de um minuto.</p></div>
-        <div><i>2</i><p><b>Em até um dia útil</b>, recebe no WhatsApp a proposta com a linha escolhida e outras lado a lado, já com rodapé, acabamentos e condições de pagamento.</p></div>
+        <div><i>2</i><p><b>Em até um dia útil</b>, recebe no WhatsApp a proposta com várias linhas lado a lado, já com rodapé, acabamentos e condições de pagamento.</p></div>
         <div><i>3</i><p><b>Se gostar, agendamos a visita técnica</b> para confirmar as medidas. Sem compromisso até aí.</p></div>
       </div>
       <div class="loja"><b>Prefere ver as cores pessoalmente?</b><br>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR<br>(41) 99728-7915</div>
@@ -595,10 +595,9 @@ function desenhar(){
     var m2 = (l.t === 'vin' ? l.m2 : l.m2 + INSTAL[imovel]) * (1 - DESC), off = l.t === 'vin' && imovel === 'moveis';
     var nome = l.marca + ' ' + l.nome;
     if (off && escolhida === nome) escolhida = '';
-    return { h: '<div class="op' + (off ? ' off' : '') + (escolhida === nome ? ' sel' : '') + '" data-nome="' + nome + '" data-t="' + l.t + '"' + (off ? '' : ' role="button" tabindex="0" aria-pressed="' + (escolhida === nome) + '"') + '><img src="' + l.img + '" alt="">' +
+    return { h: '<div class="op' + (off ? ' off' : '') + '" data-t="' + l.t + '"><img src="' + l.img + '" alt="">' +
       '<div><small>' + l.marca + '</small><h5>' + l.nome + '</h5>' + (off ? '<span class="nota r">Precisa do imóvel vazio</span>' : '') + '</div>' +
-      atributos(l) +
-      '<span class="ck" aria-hidden="true">' + (escolhida === nome && !off ? '&#10003;' : '') + '</span></div>', v: a * m2 };
+      atributos(l) + '</div>', v: a * m2 };
   }).sort(function(x, y){ return x.v - y.v; }).map(function(x){ return x.h; }).join('');
   document.getElementById('res').innerHTML = html;
 }
@@ -610,20 +609,10 @@ function linkWhats(oque, a){
 }
 function atualizarGeral(){
   var a = document.getElementById('area').value, tipo;
-  if (escolhida) tipo = /^Vinílico/.test(escolhida) ? 'piso ' + escolhida.toLowerCase() : 'piso laminado ' + escolhida;
-  else tipo = filtro === 'lam' ? 'piso laminado' : filtro === 'vin' ? 'piso vinílico' : 'laminado ou vinílico (quero comparar)';
+  tipo = filtro === 'lam' ? 'piso laminado' : filtro === 'vin' ? 'piso vinílico' : 'laminado ou vinílico (quero comparar)';
   document.getElementById('whats-geral').href = linkWhats(tipo, a);
 }
-// tocar numa linha marca/desmarca; o botão de baixo leva a linha marcada na mensagem
-function tocarLinha(e){
-  var op = e.target.closest('.op'); if (!op || op.classList.contains('off')) return;
-  if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-  if (e.type === 'keydown') e.preventDefault();
-  escolhida = escolhida === op.dataset.nome ? '' : op.dataset.nome;
-  desenhar(); atualizarGeral();
-}
-document.getElementById('res').addEventListener('click', tocarLinha);
-document.getElementById('res').addEventListener('keydown', tocarLinha);
+// as linhas do simulador são só para ver (não se escolhe uma): a proposta sempre vem com várias linhas para comparar
 document.getElementById('area').addEventListener('input', function(){ desenhar(); atualizarGeral(); });
 [['filtro','f'],['imovel','i']].forEach(function(p){
   document.getElementById(p[0]).addEventListener('click', function(e){
@@ -658,7 +647,7 @@ document.addEventListener('click', function(e){
   var a = e.target.closest('a[href*="wa.me"]'); if (!a || a.id === 'ok-link') return;
   var sec = a.closest('section[id]');
   var p = { botao: a.closest('.barra-cel') ? 'barra_celular' : a.closest('header') ? 'topo' : sec ? sec.id : 'outro' };
-  if (a.id === 'whats-geral') { p.linha = escolhida || 'nenhuma'; p.area_m2 = +document.getElementById('area').value; }
+  if (a.id === 'whats-geral') { p.tipo_piso = filtro; p.area_m2 = +document.getElementById('area').value; }
   medir('clique_whatsapp', p);
 });
 // aviso de cookies (LGPD): sem escolha, aparece; a escolha fica guardada neste navegador
