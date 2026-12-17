@@ -26,7 +26,7 @@ gtag('js', new Date()); gtag('config', 'G-Z1DQ3EKER4');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--verde:#052d2b;--verde2:#0b3d3a;--petroleo:#006363;--turquesa:#00a1a5;--rosa:#fd4a45;--claro:#eef6f5;--fundo:#f6f7f6;--cinza:#5a6866;--tinta:#1b2b29;--linha:#e1e7e5}
+:root{--verde:#052d2b;--verde2:#0b3d3a;--petroleo:#006363;--turquesa:#00a1a5;--rosa:#d63c37;--turquesa-texto:#007c7f;--claro:#eef6f5;--fundo:#f6f7f6;--cinza:#5a6866;--tinta:#1b2b29;--linha:#e1e7e5}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Catamaran,system-ui,sans-serif;color:var(--tinta);background:#fff;font-size:17px;line-height:1.55}
@@ -38,11 +38,11 @@ img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16.5px;border:0;border-radius:10px;padding:14px 26px;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
-.btn-rosa{background:var(--rosa);color:#fff}.btn-rosa:hover{background:#e63c37}
+.btn-rosa{background:var(--rosa);color:#fff}.btn-rosa:hover{background:#bf322d}
 .btn-claro{background:#fff;color:var(--verde)}
 .btn-linha{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
 .btn-linha.esc{color:var(--verde);border-color:var(--verde)}
-.olho{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--turquesa)}
+.olho{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--turquesa-texto)}
 h1,h2,h3{line-height:1.08;letter-spacing:-.015em;color:var(--verde)}
 h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .sec{padding:64px 0}
@@ -56,7 +56,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .topo img{height:44px;width:auto}
 .topo nav{display:flex;gap:28px;font-weight:700;font-size:15px}
 .topo nav a{text-decoration:none;color:var(--tinta)}
-.topo nav a:hover{color:var(--turquesa)}
+.topo nav a:hover{color:var(--turquesa-texto)}
 .topo .btn{padding:10px 18px;font-size:15px}
 
 /* hero com a foto da loja */
@@ -159,7 +159,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .attrs span{display:flex;flex-direction:column;gap:2px;line-height:1.15}
 .attrs i{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--cinza)}
 .attrs b{display:flex;align-items:center;gap:4px;font-size:15.5px;font-weight:800;color:var(--verde);white-space:nowrap}
-.attrs .nao{font-weight:600;font-size:14px;color:#9aa8a5}
+.attrs .nao{font-weight:600;font-size:14px;color:var(--cinza)}
 .gota-p{width:14px;height:14px;flex:none}
 .op .nota.r{color:#c9302c;font-weight:700}
 .op .val{text-align:right;white-space:nowrap}
@@ -245,7 +245,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .tj-ico{position:relative;width:90px;height:90px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 8px #fff;background:#3fb8bb}
 .trajeto li:nth-child(2) .tj-ico{background:#00a1a5}.trajeto li:nth-child(3) .tj-ico{background:#007b7e}.trajeto li:nth-child(4) .tj-ico{background:#05514e}
 .tj-ico svg{width:44px;height:44px}
-.tj-ico b{position:absolute;top:-4px;right:-4px;width:30px;height:30px;border-radius:50%;background:#fd4a45;color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.tj-ico b{position:absolute;top:-4px;right:-4px;width:30px;height:30px;border-radius:50%;background:var(--rosa);color:#fff;font-size:15px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
 .trajeto h4{font-size:21px;color:var(--verde);margin:18px 0 6px}
 .trajeto p{font-size:15.5px;color:var(--cinza);max-width:230px}
 .trajeto .tj-fim .tj-ico{width:64px;height:64px;margin-top:13px;background:#5fd6d8}
