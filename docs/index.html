@@ -30,7 +30,11 @@ gtag('js', new Date()); gtag('config', 'G-Z1DQ3EKER4');
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Catamaran,system-ui,sans-serif;color:var(--tinta);background:#fff;font-size:17px;line-height:1.55}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--turquesa);outline-offset:3px;border-radius:4px}
+.pular{position:absolute;left:12px;top:-60px;z-index:200;background:var(--verde);color:#fff;font-weight:800;padding:10px 18px;border-radius:8px;text-decoration:none}
+.pular:focus{top:12px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16.5px;border:0;border-radius:10px;padding:14px 26px;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
@@ -38,7 +42,7 @@ a{color:inherit}
 .btn-claro{background:#fff;color:var(--verde)}
 .btn-linha{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
 .btn-linha.esc{color:var(--verde);border-color:var(--verde)}
-.olho{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--turquesa)}
+.olho{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--turquesa)}
 h1,h2,h3{line-height:1.08;letter-spacing:-.015em;color:var(--verde)}
 h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .sec{padding:64px 0}
@@ -49,7 +53,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 /* topo */
 .topo{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--linha)}
 .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:74px}
-.topo img{height:44px}
+.topo img{height:44px;width:auto}
 .topo nav{display:flex;gap:28px;font-weight:700;font-size:15px}
 .topo nav a{text-decoration:none;color:var(--tinta)}
 .topo nav a:hover{color:var(--turquesa)}
@@ -57,7 +61,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 
 /* hero com a foto da loja */
 .hero{position:relative;min-height:640px;display:flex;align-items:center;color:#fff;background:var(--verde);overflow:hidden}
-.hero-foto{position:absolute;top:0;right:0;bottom:0;width:58%;background:url(img/loja.jpg) 50% 55%/cover no-repeat}
+.hero-foto{position:absolute;top:0;right:0;bottom:0;width:58%;background:url(img/loja.webp) 50% 55%/cover no-repeat}
 .hero-onda{position:absolute;right:0;bottom:0;width:58%;height:100%;pointer-events:none}
 .hero::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--verde) 0%,var(--verde) 40%,rgba(5,45,43,.55) 56%,rgba(5,45,43,.05) 80%)}
 .hero .wrap{z-index:2}
@@ -88,14 +92,14 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .vitrine .grande{aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#ddd;box-shadow:0 20px 50px rgba(5,45,43,.16)}
 .vitrine .grande img{width:100%;height:100%;object-fit:cover;transition:opacity .25s}
 .vitrine .rotulo{position:absolute;left:18px;bottom:96px;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--verde)}
-.vitrine .rotulo small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cinza)}
+.vitrine .rotulo small{display:block;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cinza)}
 .cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
 .cores button{aspect-ratio:1;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:#ddd}
 .cores button img{width:100%;height:100%;object-fit:cover}
 .cores button[aria-pressed=true]{border-color:var(--verde);box-shadow:0 0 0 2px #fff inset}
 .texto-linha .marca{font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--cinza)}
 .texto-linha h3{font-size:clamp(36px,4vw,50px);font-weight:900;margin:4px 0 6px}
-.texto-linha .selo{display:inline-block;background:var(--rosa);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:4px 10px;margin-bottom:14px}
+.texto-linha .selo{display:inline-block;background:var(--rosa);color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:4px 10px;margin-bottom:14px}
 .texto-linha p{font-size:18px;color:var(--cinza)}
 #new-way .so-cel{display:none}
 .specs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0 26px}
@@ -122,11 +126,11 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .linha:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(5,45,43,.1)}
 .linha img{width:100%;aspect-ratio:16/10;object-fit:cover}
 .linha div{padding:14px 16px 16px}
-.linha small{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cinza)}
+.linha small{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cinza)}
 .linha h4{font-size:20px;font-weight:900;color:var(--verde);line-height:1.1;margin-top:2px}
 .linha span{display:block;font-size:14px;color:var(--cinza);margin-top:4px}
 .linha.dest{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
-.linha .tag-d{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;color:var(--rosa);letter-spacing:.06em;text-transform:uppercase}
+.linha .tag-d{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:var(--rosa);letter-spacing:.06em;text-transform:uppercase}
 
 /* simulador */
 .sim{background:var(--fundo)}
@@ -147,20 +151,20 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .sim-res{display:flex;flex-direction:column;gap:10px}
 .op{display:grid;grid-template-columns:72px 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px 16px}
 .op img{width:72px;height:54px;border-radius:8px;object-fit:cover}
-.op small{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
+.op small{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
 .op h5{font-size:18.5px;font-weight:900;color:var(--verde);line-height:1.1}
 .op .nota{font-size:13px;color:var(--cinza)}
 .op{grid-template-columns:72px minmax(110px,1fr) auto auto}
 .attrs{display:grid;grid-template-columns:78px 104px 108px;gap:14px;align-items:start}
 .attrs span{display:flex;flex-direction:column;gap:2px;line-height:1.15}
-.attrs i{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--cinza)}
+.attrs i{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--cinza)}
 .attrs b{display:flex;align-items:center;gap:4px;font-size:15.5px;font-weight:800;color:var(--verde);white-space:nowrap}
 .attrs .nao{font-weight:600;font-size:14px;color:#9aa8a5}
 .gota-p{width:14px;height:14px;flex:none}
 .op .nota.r{color:#c9302c;font-weight:700}
 .op .val{text-align:right;white-space:nowrap}
 .op .val b{display:block;font-size:22px;font-weight:900;color:var(--verde);line-height:1.1}
-.op .val em{font-style:normal;font-size:12.5px;color:var(--cinza)}
+.op .val em{font-style:normal;font-size:13px;color:var(--cinza)}
 .op .esc{font:inherit;font-weight:800;font-size:14px;border:1.5px solid var(--verde);background:#fff;color:var(--verde);border-radius:8px;padding:8px 14px;cursor:pointer;white-space:nowrap}
 .op .esc:hover,.op.sel .esc{background:var(--verde);color:#fff}
 .op a.esc{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -210,7 +214,7 @@ h2{font-size:clamp(30px,3.6vw,42px);font-weight:900}
 .dif p{font-size:15px;color:var(--cinza)}
 @media (max-width:920px){ .difs{grid-template-columns:1fr 1fr} }
 @media (max-width:560px){ .difs{grid-template-columns:1fr} }
-.obs-min{margin:-12px 0 18px;font-size:12.5px;color:var(--cinza)}
+.obs-min{margin:-12px 0 18px;font-size:13px;color:var(--cinza)}
 .hero p.obs-min-topo{margin-top:18px;font-size:13.5px;color:#9fc9c6}
 /* depoimentos reais */
 .deps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -294,13 +298,13 @@ label.c{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:80
 label.c input,label.c select{font:inherit;font-size:16.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tinta);border:1px solid var(--linha);border-radius:10px;padding:12px 14px;background:#fff}
 .cheio{grid-column:1/-1}
 form .btn{width:100%;font-size:17px}
-form small{grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--cinza)}
+form small{grid-column:1/-1;text-align:center;font-size:13px;color:var(--cinza)}
 .ok{display:none;grid-column:1/-1;text-align:center;padding:10px}
 .ok b{display:block;font-size:22px;color:var(--verde)}
 
 footer{padding:30px 0;font-size:14px;color:var(--cinza)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-footer img{height:40px}
+footer img{height:40px;width:auto}
 footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .faixa{display:flex;height:5px}.faixa i{display:block}
 .barra-cel{display:none}
@@ -309,7 +313,7 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
   .topo nav{display:none}
   .hero{min-height:600px;align-items:flex-end}
   .hero-foto{width:100%;background-size:cover;background-position:50% 45%}
-  .selo-topo{font-size:12.5px;padding:6px 12px;letter-spacing:0;white-space:nowrap}
+  .selo-topo{font-size:13px;padding:6px 12px;letter-spacing:0;white-space:nowrap}
   .hero-onda{width:100%;height:38%}
   .hero::before{background:linear-gradient(180deg,rgba(5,45,43,.55) 0%,rgba(5,45,43,.92) 55%)}
   .numeros{gap:26px}
@@ -328,7 +332,7 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
   .op .val{grid-column:2;text-align:left}
   .op{grid-template-columns:60px 1fr auto;row-gap:10px}
   .attrs{grid-column:1 / -1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--linha);padding-top:10px}
-  .attrs i{font-size:11px}
+  .attrs i{font-size:13px}
   .attrs b{font-size:14.5px}
   form{grid-template-columns:1fr}
   .sec{padding:64px 0}
@@ -475,10 +479,11 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
 </script>
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
   <div class="wrap">
-    <img src="img/logo.png" alt="Charme &amp; Pisos">
+    <img width="572" height="336" src="img/logo.png" alt="Charme &amp; Pisos">
     <nav aria-label="Seções">
       <a href="#como-funciona">Como funciona</a><a href="#simulador">Monte seu orçamento</a><a href="#linhas">Linhas</a><a href="#new-way">New Way</a><a href="#duvidas">Dúvidas</a>
     </nav>
@@ -486,6 +491,7 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
   </div>
 </header>
 
+<main id="conteudo">
 <!-- HERO: a loja de verdade -->
 <section class="hero">
   <div class="hero-foto" aria-hidden="true"></div>
@@ -546,14 +552,14 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
   <div class="wrap">
     <div class="cab-sec"><span class="olho">Nossas linhas</span><h2>Do custo-benefício ao alto padrão</h2><p>Todas com instalação pela nossa equipe. Na proposta você recebe o mesmo orçamento calculado em várias linhas, lado a lado, para comparar.</p></div>
     <div class="linhas">
-      <div class="linha"><img src="img/fit.webp" alt=""><div><small>Floorest</small><h4>Fit</h4><span>O melhor preço por m²</span></div></div>
-      <div class="linha"><img src="img/prime.jpg" alt=""><div><small>Eucafloor</small><h4>Prime Click</h4><span>Prático e econômico</span></div></div>
-      <div class="linha dest"><img src="img/nw-amendola-curacao.jpg" alt=""><div><small>Durafloor</small><h4>New Way</h4><span>25 anos de garantia</span><span class="tag-d">Mais escolhido</span></div></div>
-      <div class="linha"><img src="img/unique.jpg" alt=""><div><small>Durafloor</small><h4>Unique</h4><span>Texturas marcantes</span></div></div>
-      <div class="linha"><img src="img/newelegance.jpg" alt=""><div><small>Eucafloor</small><h4>New Elegance</h4><span>Clássico e versátil</span></div></div>
-      <div class="linha"><img src="img/studio.jpg" alt=""><div><small>Durafloor</small><h4>Studio</h4><span>Tons contemporâneos</span></div></div>
-      <div class="linha"><img src="img/premiere.jpg" alt=""><div><small>Quick-Step</small><h4>Premiere</h4><span>Qualidade europeia</span></div></div>
-      <div class="linha dest"><img src="img/vi-carvalho-agreste.jpg" alt=""><div><small>Quick-Step</small><h4>Vision</h4><span>100 h de resistência à água</span><span class="tag-d">Topo de linha</span></div></div>
+      <div class="linha"><img width="600" height="600" loading="lazy" decoding="async" src="img/fit.webp" alt=""><div><small>Floorest</small><h4>Fit</h4><span>O melhor preço por m²</span></div></div>
+      <div class="linha"><img width="1200" height="750" loading="lazy" decoding="async" src="img/prime.webp" alt=""><div><small>Eucafloor</small><h4>Prime Click</h4><span>Prático e econômico</span></div></div>
+      <div class="linha dest"><img width="387" height="262" loading="lazy" decoding="async" src="img/nw-amendola-curacao.webp" alt=""><div><small>Durafloor</small><h4>New Way</h4><span>25 anos de garantia</span><span class="tag-d">Mais escolhido</span></div></div>
+      <div class="linha"><img width="1200" height="1200" loading="lazy" decoding="async" src="img/unique.webp" alt=""><div><small>Durafloor</small><h4>Unique</h4><span>Texturas marcantes</span></div></div>
+      <div class="linha"><img width="1200" height="750" loading="lazy" decoding="async" src="img/newelegance.webp" alt=""><div><small>Eucafloor</small><h4>New Elegance</h4><span>Clássico e versátil</span></div></div>
+      <div class="linha"><img width="1000" height="1000" loading="lazy" decoding="async" src="img/studio.webp" alt=""><div><small>Durafloor</small><h4>Studio</h4><span>Tons contemporâneos</span></div></div>
+      <div class="linha"><img width="722" height="722" loading="lazy" decoding="async" src="img/premiere.webp" alt=""><div><small>Quick-Step</small><h4>Premiere</h4><span>Qualidade europeia</span></div></div>
+      <div class="linha dest"><img width="722" height="722" loading="lazy" decoding="async" src="img/vi-carvalho-agreste.webp" alt=""><div><small>Quick-Step</small><h4>Vision</h4><span>100 h de resistência à água</span><span class="tag-d">Topo de linha</span></div></div>
     </div>
     <div class="cta-linha"><span>Gostou de alguma linha? Mandamos a proposta com ela e outras lado a lado.</span><a class="btn btn-rosa" target="_blank" rel="noopener" href="https://wa.me/5541997287915?text=Ol%C3%A1%21%20Estava%20no%20site%20de%20voc%C3%AAs%20vendo%20as%20linhas%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20piso%20laminado%20para%20comparar.">Pedir orçamento no WhatsApp</a></div>
   </div>
@@ -563,15 +569,15 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
 <section class="sec" id="new-way">
   <div class="wrap destaque">
     <div class="vitrine" data-vit="nw">
-      <div class="grande"><img src="img/nw-carvalho-york.jpg" alt="Durafloor New Way, cor Carvalho York"></div>
+      <div class="grande"><img width="557" height="520" loading="lazy" decoding="async" src="img/nw-carvalho-york.webp" alt="Durafloor New Way, cor Carvalho York"></div>
       <div class="rotulo"><small>Cor</small><span class="nome-cor">Carvalho York</span></div>
       <div class="cores" role="group" aria-label="Cores do New Way">
-        <button type="button" aria-pressed="true" data-img="img/nw-carvalho-york.jpg" data-cor="Carvalho York"><img src="img/nw-carvalho-york.jpg" alt=""></button>
-        <button type="button" aria-pressed="false" data-img="img/nw-amendola-curacao.jpg" data-cor="Amêndola Curaçao"><img src="img/nw-amendola-curacao.jpg" alt=""></button>
-        <button type="button" aria-pressed="false" data-img="img/nw-itapua.jpg" data-cor="Itapuã"><img src="img/nw-itapua.jpg" alt=""></button>
-        <button type="button" aria-pressed="false" data-img="img/nw-milao.jpg" data-cor="Milão"><img src="img/nw-milao.jpg" alt=""></button>
-        <button type="button" aria-pressed="false" data-img="img/nw-nogueira-cadiz.jpg" data-cor="Nogueira Cádiz"><img src="img/nw-nogueira-cadiz.jpg" alt=""></button>
-        <button type="button" aria-pressed="false" data-img="img/nw-maceio.jpg" data-cor="Maceió"><img src="img/nw-maceio.jpg" alt=""></button>
+        <button type="button" aria-pressed="true" data-img="img/nw-carvalho-york.webp" data-cor="Carvalho York" aria-label="Cor Carvalho York"><img width="557" height="520" loading="lazy" decoding="async" src="img/nw-carvalho-york.webp" alt=""></button>
+        <button type="button" aria-pressed="false" data-img="img/nw-amendola-curacao.webp" data-cor="Amêndola Curaçao" aria-label="Cor Amêndola Curaçao"><img width="387" height="262" loading="lazy" decoding="async" src="img/nw-amendola-curacao.webp" alt=""></button>
+        <button type="button" aria-pressed="false" data-img="img/nw-itapua.webp" data-cor="Itapuã" aria-label="Cor Itapuã"><img width="552" height="535" loading="lazy" decoding="async" src="img/nw-itapua.webp" alt=""></button>
+        <button type="button" aria-pressed="false" data-img="img/nw-milao.webp" data-cor="Milão" aria-label="Cor Milão"><img width="560" height="557" loading="lazy" decoding="async" src="img/nw-milao.webp" alt=""></button>
+        <button type="button" aria-pressed="false" data-img="img/nw-nogueira-cadiz.webp" data-cor="Nogueira Cádiz" aria-label="Cor Nogueira Cádiz"><img width="562" height="556" loading="lazy" decoding="async" src="img/nw-nogueira-cadiz.webp" alt=""></button>
+        <button type="button" aria-pressed="false" data-img="img/nw-maceio.webp" data-cor="Maceió" aria-label="Cor Maceió"><img width="556" height="542" loading="lazy" decoding="async" src="img/nw-maceio.webp" alt=""></button>
       </div>
     </div>
     <div class="texto-linha">
@@ -620,9 +626,9 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
       <div><b>10 anos</b><span>de loja em Curitiba</span></div>
     </div>
     <div class="deps">
-      <img src="img/dep-fran.webp" alt="Depoimento de Fran Graciano sobre a instalação do piso">
-      <img src="img/dep-jose.webp" alt="Depoimento de José Filho sobre o atendimento e a instalação">
-      <img src="img/dep-gabriela.webp" alt="Depoimento de Gabriela Lira Borges sobre o atendimento">
+      <img width="720" height="720" loading="lazy" decoding="async" src="img/dep-fran.webp" alt="Depoimento de Fran Graciano sobre a instalação do piso">
+      <img width="720" height="720" loading="lazy" decoding="async" src="img/dep-jose.webp" alt="Depoimento de José Filho sobre o atendimento e a instalação">
+      <img width="720" height="720" loading="lazy" decoding="async" src="img/dep-gabriela.webp" alt="Depoimento de Gabriela Lira Borges sobre o atendimento">
     </div>
     <div class="cta-linha"><span>Sua obra pode ser a próxima.</span><a class="btn btn-rosa" target="_blank" rel="noopener" href="https://wa.me/5541997287915?text=Ol%C3%A1%21%20Vi%20os%20depoimentos%20no%20site%20de%20voc%C3%AAs%20e%20gostaria%20de%20um%20or%C3%A7amento%20de%20piso.">Quero o meu piso novo</a></div>
   </div>
@@ -656,7 +662,7 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
 <div class="marcas">
   <div class="wrap">
     <small>Piso laminado e vinílico das marcas líderes do Brasil</small>
-    <div class="lista"><img src="img/marcas.png" alt="Eucafloor, Durafloor e Quick-Step" style="height:96px;width:auto"><img src="img/floorest.svg" alt="Floorest" style="height:52px;width:auto"></div>
+    <div class="lista"><img width="735" height="108" loading="lazy" decoding="async" src="img/marcas.png" alt="Eucafloor, Durafloor e Quick-Step" style="height:96px;width:auto"><img loading="lazy" decoding="async" src="img/floorest.svg" alt="Floorest" style="height:52px;width:auto"></div>
   </div>
 </div>
 
@@ -686,8 +692,10 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
   </div>
 </section>
 
+</main>
+
 <footer>
-  <div class="wrap"><img src="img/logo.png" alt="Charme &amp; Pisos"><span>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR · <a href="tel:+5541997287915">(41) 99728-7915</a> · <a href="mailto:charmepisos@gmail.com">charmepisos@gmail.com</a><br>Seg. a sex., 8h às 18h · Sáb., 9h às 13h (com agendamento)</span></div>
+  <div class="wrap"><img width="572" height="336" src="img/logo.png" alt="Charme &amp; Pisos"><span>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR · <a href="tel:+5541997287915">(41) 99728-7915</a> · <a href="mailto:charmepisos@gmail.com">charmepisos@gmail.com</a><br>Seg. a sex., 8h às 18h · Sáb., 9h às 13h (com agendamento)</span></div>
 </footer>
 <div class="faixa"><i style="flex:3;background:#052d2b"></i><i style="flex:2;background:#00a1a5"></i><i style="flex:1;background:#fd4a45"></i></div>
 <div class="cookies" id="cookies" hidden><p>Medimos as visitas para melhorar o site. Se aceitar, também usamos cookies para melhorar os nossos anúncios.</p><div><button type="button" class="btn btn-linha esc" id="ck-nao">Recusar</button><button type="button" class="btn btn-rosa" id="ck-sim">Aceitar</button></div></div>
@@ -698,7 +706,7 @@ footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2
 document.querySelectorAll('.vitrine').forEach(function(v){
   v.querySelector('.cores').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
-    v.querySelector('.grande img').src = b.dataset.img;
+    var g = v.querySelector('.grande img'); g.src = b.dataset.img; g.alt = g.alt.replace(/cor .*$/, 'cor ' + b.dataset.cor);
     v.querySelector('.nome-cor').textContent = b.dataset.cor;
     v.querySelectorAll('.cores button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
   });
@@ -706,12 +714,12 @@ document.querySelectorAll('.vitrine').forEach(function(v){
 // ===== simulador (valores de REFERÊNCIA; no site real viriam da tabela do CRM) =====
 var LINHAS = [
   { t:'lam', marca:'Floorest', nome:'Fit', img:'img/fit.webp', m2:54.9, gar:'12 anos', agua:'', ac:'AC3' },
-  { t:'lam', marca:'Eucafloor', nome:'Prime Click', img:'img/prime.jpg', m2:61.9, gar:'12 anos', agua:'', ac:'AC3' },
-  { t:'lam', marca:'Durafloor', nome:'New Way', img:'img/nw-amendola-curacao.jpg', m2:69.9, gar:'25 anos', agua:'12 horas', ac:'AC4' },
-  { t:'lam', marca:'Durafloor', nome:'Unique', img:'img/unique.jpg', m2:84.9, gar:'25 anos', agua:'72 horas', ac:'AC4' },
-  { t:'lam', marca:'Quick-Step', nome:'Vision', img:'img/vi-carvalho-agreste.jpg', m2:124.9, gar:'25 anos', agua:'100 horas', ac:'AC5' },
-  { t:'vin', marca:'Vinílico', nome:'Colado', img:'img/nw-milao.jpg', m2:174.7, gar:'10 anos', agua:'Total', ac:'Alto tráfego' },
-  { t:'vin', marca:'Vinílico', nome:'Clicado', img:'img/vi-carvalho-sereno.jpg', m2:229.7, gar:'10 anos', agua:'Total', ac:'Alto tráfego' }
+  { t:'lam', marca:'Eucafloor', nome:'Prime Click', img:'img/prime.webp', m2:61.9, gar:'12 anos', agua:'', ac:'AC3' },
+  { t:'lam', marca:'Durafloor', nome:'New Way', img:'img/nw-amendola-curacao.webp', m2:69.9, gar:'25 anos', agua:'12 horas', ac:'AC4' },
+  { t:'lam', marca:'Durafloor', nome:'Unique', img:'img/unique.webp', m2:84.9, gar:'25 anos', agua:'72 horas', ac:'AC4' },
+  { t:'lam', marca:'Quick-Step', nome:'Vision', img:'img/vi-carvalho-agreste.webp', m2:124.9, gar:'25 anos', agua:'100 horas', ac:'AC5' },
+  { t:'vin', marca:'Vinílico', nome:'Colado', img:'img/nw-milao.webp', m2:174.7, gar:'10 anos', agua:'Total', ac:'Alto tráfego' },
+  { t:'vin', marca:'Vinílico', nome:'Clicado', img:'img/vi-carvalho-sereno.webp', m2:229.7, gar:'10 anos', agua:'Total', ac:'Alto tráfego' }
 ];
 var INSTAL = { vazio:25, moveis:35 }, DESC = 0.10, filtro = 'todos', imovel = 'vazio', escolhida = '';
 var GOTA = '<svg class="gota-p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5S5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" fill="#00a1a5"/></svg>';
@@ -732,7 +740,7 @@ function desenhar(){
     var m2 = (l.t === 'vin' ? l.m2 : l.m2 + INSTAL[imovel]) * (1 - DESC), off = l.t === 'vin' && imovel === 'moveis';
     var nome = l.marca + ' ' + l.nome;
     if (off && escolhida === nome) escolhida = '';
-    return { h: '<div class="op' + (off ? ' off' : '') + '" data-t="' + l.t + '"><img src="' + l.img + '" alt="">' +
+    return { h: '<div class="op' + (off ? ' off' : '') + '" data-t="' + l.t + '"><img loading="lazy" decoding="async" src="' + l.img + '" alt="">' +
       '<div><small>' + l.marca + '</small><h5>' + l.nome + '</h5>' + (off ? '<span class="nota r">Precisa do imóvel vazio</span>' : '') + '</div>' +
       atributos(l) + '</div>', v: a * m2 };
   }).sort(function(x, y){ return x.v - y.v; }).map(function(x){ return x.h; }).join('');
