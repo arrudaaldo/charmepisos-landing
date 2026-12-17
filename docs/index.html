@@ -301,6 +301,7 @@ form small{grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--cinza
 footer{padding:30px 0;font-size:14px;color:var(--cinza)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 footer img{height:40px}
+footer a,.loja a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .faixa{display:flex;height:5px}.faixa i{display:block}
 .barra-cel{display:none}
 
@@ -336,6 +337,121 @@ footer img{height:40px}
   body{padding-bottom:68px}
 }
 </style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "HomeAndConstructionBusiness",
+   "@id": "https://charmepisos.com.br/#loja",
+   "name": "Charme & Pisos",
+   "url": "https://charmepisos.com.br/",
+   "image": "https://charmepisos.com.br/img/og.jpg",
+   "logo": "https://charmepisos.com.br/img/logo.png",
+   "description": "Durafloor, Quick-Step, Eucafloor e Floorest com instalação em Curitiba e região. Compare linhas e valores e receba seu orçamento detalhado.",
+   "telephone": "+55-41-99728-7915",
+   "email": "charmepisos@gmail.com",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Av. Iguaçu, 409, Loja 04",
+    "addressLocality": "Curitiba",
+    "addressRegion": "PR",
+    "addressCountry": "BR"
+   },
+   "areaServed": [
+    "Curitiba",
+    "Região Metropolitana de Curitiba"
+   ],
+   "paymentAccepted": "PIX, cartão de crédito Visa e Mastercard",
+   "knowsAbout": [
+    "piso laminado",
+    "piso vinílico",
+    "instalação de piso",
+    "rodapé"
+   ],
+   "brand": [
+    {
+     "@type": "Brand",
+     "name": "Durafloor"
+    },
+    {
+     "@type": "Brand",
+     "name": "Quick-Step"
+    },
+    {
+     "@type": "Brand",
+     "name": "Eucafloor"
+    },
+    {
+     "@type": "Brand",
+     "name": "Floorest"
+    }
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://charmepisos.com.br/#site",
+   "url": "https://charmepisos.com.br/",
+   "name": "Charme & Pisos",
+   "inLanguage": "pt-BR"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://charmepisos.com.br/#duvidas",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Vocês trabalham com porcelanato ou cerâmica?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Não. Somos especialistas só em piso laminado e vinílico, com instalação. É esse foco que deixa a gente rápido e seguro no que faz."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quanto tempo leva a instalação?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A maioria dos ambientes fica pronta em um dia. No vinílico, o preparo do contrapiso com autonivelante pode pedir um prazo a mais."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Existe uma metragem mínima?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sim: fazemos instalações a partir de 25 m²."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Preciso tirar os móveis?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Para o laminado, não: nossa equipe movimenta os móveis com cuidado. Para o vinílico, o ambiente precisa estar vazio."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Dá para instalar por cima da cerâmica?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Na maioria dos casos, sim, desde que o piso antigo esteja firme e nivelado. O técnico confirma na visita."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quais as formas de pagamento?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Desconto à vista no PIX ou em até 10× sem juros nos cartões Visa e Master."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 
@@ -534,7 +650,7 @@ footer img{height:40px}
         <div><i>2</i><p><b>Em até um dia útil</b>, recebe no WhatsApp a proposta com várias linhas lado a lado, já com rodapé, acabamentos e condições de pagamento.</p></div>
         <div><i>3</i><p><b>Se gostar, agendamos a visita técnica</b> para confirmar as medidas. Sem compromisso até aí.</p></div>
       </div>
-      <div class="loja"><b>Prefere ver as cores pessoalmente?</b><br>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR<br>(41) 99728-7915</div>
+      <div class="loja"><b>Prefere ver as cores pessoalmente?</b><br>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR<br><a href="tel:+5541997287915">(41) 99728-7915</a></div>
     </div>
     <form id="form" onsubmit="return enviar(event)">
       <label class="c cheio">Nome<input required name="nome" autocomplete="name"></label>
@@ -550,7 +666,7 @@ footer img{height:40px}
 </section>
 
 <footer>
-  <div class="wrap"><img src="img/logo.png" alt="Charme &amp; Pisos"><span>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR · (41) 99728-7915 · charmepisos@gmail.com</span></div>
+  <div class="wrap"><img src="img/logo.png" alt="Charme &amp; Pisos"><span>Av. Iguaçu, 409 · Loja 04 · Rebouças · Curitiba – PR · <a href="tel:+5541997287915">(41) 99728-7915</a> · <a href="mailto:charmepisos@gmail.com">charmepisos@gmail.com</a></span></div>
 </footer>
 <div class="faixa"><i style="flex:3;background:#052d2b"></i><i style="flex:2;background:#00a1a5"></i><i style="flex:1;background:#fd4a45"></i></div>
 <div class="cookies" id="cookies" hidden><p>Medimos as visitas para melhorar o site. Se aceitar, também usamos cookies para melhorar os nossos anúncios.</p><div><button type="button" class="btn btn-linha esc" id="ck-nao">Recusar</button><button type="button" class="btn btn-rosa" id="ck-sim">Aceitar</button></div></div>
