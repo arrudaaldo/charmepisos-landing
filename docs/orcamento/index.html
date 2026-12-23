@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>Seu orçamento · Charme &amp; Pisos</title>
+<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.png">
+<link href="app.css" rel="stylesheet">
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</head><body>
+<noscript><p style="padding:24px">Ative o JavaScript para ver o seu orçamento.</p></noscript>
+
+<main id="carregando" class="aviso"><img src="logo.png" alt="Charme &amp; Pisos"><div class="roda" aria-hidden="true"></div><p role="status">Abrindo o seu orçamento…</p></main>
+
+<main id="erro" class="aviso" hidden><img src="logo.png" alt="Charme &amp; Pisos"><h1 id="erroT"></h1><p id="erroP"></p><div class="bts"><button class="bt" id="erroDeNovo">Tentar de novo</button><a class="bt" id="erroZap" href="https://wa.me/5541997287915" rel="noopener">Chamar no WhatsApp</a></div></main>
+
+<main id="pdf" hidden><div class="pg">
+  <div class="topo"><img src="logo.png" alt="Charme &amp; Pisos"><span class="ref"></span></div>
+  <div class="folha">
+    <div id="pdfEspera" class="aviso peq"><div class="roda" aria-hidden="true"></div><p role="status">Abrindo o documento…</p></div>
+    <div id="pdfErro" class="aviso peq" hidden><p role="alert">Não foi possível abrir o documento. Verifique a internet e tente de novo.</p><button class="bt" id="pdfDeNovo">Tentar de novo</button></div>
+    <div id="paginas"></div>
+    <p class="lgpd">Registramos os acessos e as escolhas feitas nesta página para atender você melhor.</p>
+  </div></div>
+  <div class="barra dois"><div><button class="bt s" id="baixar" disabled>Baixar PDF</button><button class="bt" id="f3d" hidden></button></div></div></main>
+
+<main id="cliente" hidden>
+  <div class="pg">
+    <div class="topo"><button class="vt" data-volta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="volta"></span></button><span class="ref"></span></div>
+    <div class="abre ola"><h1 id="ola2"></h1><p id="dica3" hidden>Arraste para girar. <span class="dd">Use dois dedos para aproximar.</span><span class="mm">Use + e − para aproximar.</span></p><p id="dicaS" hidden>Toque numa cor e veja no ambiente.</p></div>
+    <div id="espera3d" class="aviso peq"><div class="roda" aria-hidden="true"></div><p role="status">Preparando o ambiente…</p></div>
+    <div id="erro3d" class="aviso peq" hidden><p role="alert">Não foi possível carregar as imagens. Verifique a internet e tente de novo.</p><button class="bt" id="deNovo3d">Tentar de novo</button></div>
+  </div>
+  <div id="corpo" hidden>
+  <div class="pg">
+    <div><div class="palco"><div class="v3" id="v3" role="img" aria-label="Planta em 3D com o piso escolhido" hidden></div><div class="sala" id="sala" role="img" aria-label="Sala com o piso escolhido" hidden><div class="chao" id="chao"></div><div class="luz"></div><div class="rod" id="rod"></div>
+      <svg class="mv quadro" viewBox="0 0 120 80" aria-hidden="true"><path d="M3 5h120v80H3z" opacity=".12"/><path fill="#fff" stroke="#3b2a1e" stroke-width="4" d="M2 2h116v76H2z"/><path fill="#dcebe9" d="M12 12h96v56H12z"/><circle cx="78" cy="32" r="11" fill="#ff423b"/><path fill="#00a1a5" d="M12 56q26-26 50-8t46-6v26H12z"/><path fill="#006363" d="M12 62q34-14 60-2t36-2v10H12z"/></svg>
+      <svg class="mv lustre" viewBox="0 0 90 100" aria-hidden="true"><path d="M45 0v52" stroke="#2b2b2b" stroke-width="2.5"/><path d="M38 50h14v8H38z" fill="#b98a45"/><path d="M8 92Q12 58 45 57T82 92z" fill="#052d2b"/><ellipse cx="45" cy="92" rx="37" ry="5" fill="#ffe9b8"/></svg>
+      <svg class="mv polt" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="115" rx="54" ry="5" opacity=".25"/><path d="M27 96l-6 19M93 96l6 19" stroke="#5a3b26" stroke-width="6" stroke-linecap="round"/><rect x="22" y="4" width="76" height="82" rx="24" fill="#0a5553"/><rect x="24" y="60" width="72" height="34" rx="10" fill="#117270"/><rect x="6" y="46" width="24" height="52" rx="12" fill="#084644"/><rect x="90" y="46" width="24" height="52" rx="12" fill="#084644"/></svg>
+      <svg class="mv vaso" viewBox="0 0 80 150" aria-hidden="true"><ellipse cx="40" cy="146" rx="26" ry="4" opacity=".25"/><g fill="#2f7a4f"><path d="M40 104Q6 84 6 40q30 16 34 64z"/><path d="M40 104Q74 88 76 46 44 62 40 104z"/><path d="M40 104Q20 50 40 4q20 46 0 100z" fill="#3f9563"/></g><path d="M20 102h40l-6 44H26z" fill="#e9e2d6"/><path d="M18 98h44v9H18z" fill="#d8cebd"/></svg><span class="ilu">Ambiente ilustrativo</span></div>
+      <div class="leg"><div><b id="lg1"></b><span id="lg2"></span></div><div class="ch"><button class="perto" id="perto" hidden>Ver de perto</button><button class="fav" id="fav0" aria-label="Favoritar esta cor"></button></div></div></div></div>
+    <div class="ctl"><div role="group" aria-label="O que mudar"><button id="cPiso" aria-pressed="true">Piso</button><button id="cPar" aria-pressed="false">Paredes</button></div><div role="group" aria-label="Zoom" id="zoom" hidden><button class="z" id="menos" aria-label="Afastar"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21M7 10h6"/></svg></button><button class="z" id="mais" aria-label="Aproximar"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15.500 15.500 21 21M7 10h6M10 7v6"/></svg></button></div></div>
+    <div class="par" id="par" hidden><label id="lAlt" hidden>Altura <input type="range" id="altura" min="0" max="2.4" step="0.05" value="0.6" aria-label="Altura das paredes"></label><div class="tn" id="tons" role="group" aria-label="Cor das paredes"></div></div>
+    <div class="fita" id="fita" role="group" aria-label="Cores da linha escolhida"></div>
+    <section class="dest"><div class="dc"><div><small id="dMarca"></small><h2 id="dLinha"></h2></div><div class="selos"><em id="dSelo"></em><em id="dPromo" class="promo"></em></div></div><div class="at" id="dat"></div><h3>Escolha a cor</h3><p>Use o coração para guardar as preferidas.</p><div class="cores" id="cores2"></div></section>
+    <section id="secRod"><h2 id="tRod">Rodapé branco</h2><div class="rods" id="rods"></div></section>
+    <section id="secComp"><h2>Quer comparar com outras linhas?</h2><p id="compP"></p><div class="linhas" id="linhas"></div></section>
+    <section><h2>O que está incluído</h2><ul class="inc" id="inc"></ul></section>
+    <section><button class="bt s largo volta" data-volta></button></section>
+  </div>
+  <footer class="fim"><div class="pg"><h2>Ficou com dúvida?</h2><p>Charme &amp; Pisos · (41) 99728-7915<br>Av. Iguaçu, 409, loja 04, Rebouças, Curitiba</p><p>Registramos os acessos e as escolhas feitas nesta página para atender você melhor.</p></div></footer>
+  <div class="barra"><div><div><small id="b1">10x sem juros de</small><b id="b2"></b><small id="b3"></small></div><button class="bt" id="quero">Quero este</button></div></div>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dl" id="dlc"></div></dialog>
+</body></html>
