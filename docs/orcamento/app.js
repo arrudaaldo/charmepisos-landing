@@ -158,7 +158,6 @@ async function inicia() {
   registrada = true;
   comecaContar();
   history.replaceState({ tela: 'pdf' }, '');
-  anota('pdf');
   entra('pdf');
 }
 $('erroDeNovo').onclick = inicia;
@@ -172,12 +171,35 @@ function montaTextos(d) {
   $('ola2').textContent = nome ? `${nome}, este é o seu piso novo.` : 'Este é o seu piso novo.';
   document.querySelectorAll('.volta').forEach((x) => { x.textContent = final ? 'Ver minha proposta formal' : 'Ver meu orçamento'; });
   $('f3d').hidden = !fotos;
+  noCelular(d, final, nome, fotos);
   textosDaPorta(!d.forma);
 }
+/** a mesma proposta em letra grande, só no celular; o documento do CRM continua logo abaixo */
+function noCelular(d, final, nome, fotos) {
+  const doc = final ? 'proposta' : 'orçamento';
+  $('docT').textContent = fotos ? 'Documento completo' : final ? 'Sua proposta' : 'Seu orçamento';
+  $('docP').textContent = fotos ? `${final ? 'A' : 'O'} ${doc} como na folha impressa, com as observações.` : 'Aumente as letras e arraste para o lado para ler.';
+  $('cel').hidden = !fotos;
+  if (!fotos) return;
+  const base = d.base || {}, rod = (d.rodapes || [])[base.rodape], valor = (x) => x.precos[base.rodape] || x.precos[0];
+  const x = d.linhas[base.linha] || d.linhas[0], [total, parcela, pix] = valor(x), outras = d.linhas.filter((y) => y !== x);
+  const promo = d.promo ? `<em class="promo">${esc(d.promo)}</em>` : '';
+  $('cel').innerHTML = `${nome ? `<p class="para">Para ${esc(nome)}</p>` : ''}<h1>Seu piso novo, já instalado.</h1>
+    <div class="op"><div class="cab"><div><small>${esc(x.marca)}</small><h2>${esc(x.linha)}</h2><p>Cor: ${esc(base.cor || 'a definir')}</p></div>${x.selo || promo ? `<div class="selos">${x.selo ? `<em>${esc(x.selo)}</em>` : ''}${promo}</div>` : ''}</div>
+    <div class="at">${atributos(x)}</div>
+    <div class="val"><p>10x sem juros de</p><b>${rs(parcela, true)}</b><p>Total <strong>${rs(total)}</strong></p></div>
+    ${pix == null ? '' : `<div class="val"><p>Pagando no Pix</p><b>${rs(pix)}</b><p>Economia de <strong>${rs(total - pix)}</strong></p></div>`}</div>
+    <h2>O que está incluído</h2><ul class="inc">${[...(d.inclusos || []), ...(rod ? [nomeRodape(rod)] : [])].map((y) => `<li>${esc(y)}</li>`).join('')}</ul>
+    ${outras.length ? `<h2>Outras linhas</h2>${outras.map((y) => { const [t, p, v] = valor(y); return `<div class="out"><span><b>${esc(y.linha)}</b><small>${esc(y.marca)}</small></span><span><b>10x ${rs(p, true)}</b><small>${v == null ? 'Total ' + rs(t) : rs(v) + ' no Pix'}</small></span></div>`; }).join('')}` : ''}`;
+}
+$('letras').onclick = () => {
+  const g = $('paginas').classList.toggle('grande');
+  $('letras').setAttribute('aria-pressed', g); $('letras').textContent = g ? 'Ver a folha inteira' : 'Aumentar letras';
+};
 function textosDaPorta(semPlanta) {
   $('f3d').textContent = semPlanta ? 'Ver no ambiente' : 'Ver proposta em 3D';
 }
-const verAmbiente = () => { anota('ver', dados.forma && !sem3d ? '3D' : 'ambiente'); abre('cliente'); };
+const verAmbiente = () => abre('cliente');
 $('f3d').onclick = verAmbiente;
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-volta]')) return;
@@ -211,7 +233,7 @@ async function abrePdf() {
     }
     await carregaScript('pdfjs/pdf.min.js');
     await desenhaPdf();
-    pdfPronto = true;
+    pdfPronto = true; $('letras').hidden = false;
   } catch (e) {
     console.error(e); $('pdfErro').hidden = false;
   } finally { abrindoPdf = false; $('pdfEspera').hidden = true; }
@@ -365,7 +387,7 @@ function pinta() {
 }
 
 function favorita(k) {
-  const [a, i] = k.split('-').map(Number), nome = cor(a, i).nome;
+  const [a, i] = k.split('-').map(Number), nome = textoFavorito(cor(a, i).nome, L[a].linha); // v279: a linha vai junto, para o CRM
   if (fav.has(k)) { fav.delete(k); anota('desfav', nome); }
   else if (fav.size < 20) { fav.add(k); anota('fav', nome); }
   pinta();
@@ -381,14 +403,18 @@ $('perto').onclick = () => ver(!perto);
 $('corpo').addEventListener('click', (e) => {
   const b = e.target.closest('[data-l],[data-c],[data-f],[data-r]');
   if (!b) return;
-  const d = b.dataset, naFita = b.closest('#fita') ? '#fita ' : '#corpo ';
-  if (d.f) { favorita(d.f); document.querySelector(`${naFita}[data-f="${d.f}"]`)?.focus({ preventScroll: true }); return; }
-  if (d.l) { if (+d.l !== l) { l = +d.l; c = 0; anota('linha', L[l].linha); } }
-  else if (d.c) { [l, c] = d.c.split('-').map(Number); anota('cor', cor(l, c).nome); }
-  else { r = +d.r; anota('rodape', rotuloRodape(R[r])); ver(true); }
+  const d = b.dataset, antes = b.getBoundingClientRect().top, naFita = !!b.closest('#fita');
+  const acha = (s) => [...$('corpo').querySelectorAll(s)].find((y) => !!y.closest('#fita') === naFita); // a mesma cor aparece na fita e na lista
+  if (d.f) { favorita(d.f); acha(`[data-f="${d.f}"]`)?.focus({ preventScroll: true }); return; }
+  if (d.l) { if (+d.l !== l) { l = +d.l; c = 0; } }
+  else if (d.c) [l, c] = d.c.split('-').map(Number);
+  else { r = +d.r; ver(true); }
   pinta();
   const a = Object.keys(d)[0];
-  document.querySelector(`${naFita}[data-${a}="${d[a]}"]`)?.focus({ preventScroll: true });
+  const eu = acha(`[data-${a}="${d[a]}"]`);
+  eu?.focus({ preventScroll: true });
+  // ao abrir ou fechar uma linha, o que foi tocado fica no mesmo lugar da tela
+  if (eu && d.l !== '0') scrollBy(0, eu.getBoundingClientRect().top - antes);
   if (d.l === '0') $('ola2').scrollIntoView();
 });
 
@@ -408,7 +434,6 @@ $('tons').onclick = (e) => {
   if (!k) return;
   tom = +k.dataset.t; tons();
   if (tres) tres.corParede(TONS[tom][1]);
-  anota('parede', TONS[tom][0]);
   $('tons').children[tom].focus({ preventScroll: true });
 };
 $('altura').oninput = (e) => altura(+e.target.value);
@@ -442,6 +467,7 @@ dlg.addEventListener('click', async (e) => {
   if (!b || enviando) return;
   enviando = true; b.disabled = true; b.textContent = 'Enviando…'; $('falha').hidden = true;
   confereParada();
+  manda(false); // as curtidas vão antes da escolha, para a loja ver na ordem certa
   let res = null;
   try { res = await api({ api: 'orcamentoEscolha', t: token, visita: visita.id, escolha }); } catch { /* sem internet */ }
   enviando = false;
