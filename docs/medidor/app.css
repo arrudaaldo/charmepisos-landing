@@ -1,0 +1,44 @@
+/* só do aplicativo; o visual do modelo vem de prototipo/estilo.css */
+main{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+input,textarea{font-size:17px;-webkit-user-select:text;user-select:text}#campo{font-size:24px}
+#m-app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--fundo);max-width:760px;margin:auto}
+#m-app header{background:var(--tinta);padding:calc(6px + env(safe-area-inset-top)) 8px 6px;min-height:calc(58px + env(safe-area-inset-top))}
+#m-app header h1{padding-left:8px}
+.m-corpo{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m-corpo>*{flex:none}
+.m-corpo h2{margin:6px 0 0;font-size:19px}.m-corpo p{margin:0}.m-corpo small{font-size:14px}
+#m-app footer{background:#fff;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.m-item{width:100%;min-height:56px;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;display:grid;gap:2px}
+.m-item.hoje{border:2px solid var(--turq)}.m-item:disabled{opacity:.45}
+.m-item small{font-size:14px;color:#355a58;overflow-wrap:anywhere}
+.m-cabeca{display:flex;justify-content:space-between;align-items:center;gap:8px}.m-cabeca b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-etq{flex:none;font-size:13px;font-weight:700;border-radius:20px;padding:2px 10px;background:#e2efef}
+.m-etq.andamento{background:#bfe6e7}.m-etq.enviada{background:var(--petroleo);color:#fff}.m-etq.alterada,.m-etq.pendente,.m-etq.incompleto{background:var(--coral);color:var(--tinta)}
+.m-link{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;background:#fff;border-radius:14px;color:var(--petroleo);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+a.link{display:flex;align-items:center;justify-content:center}
+.erro{color:#c9241e;font-weight:600}
+#m-folha{position:fixed;inset:0;background:#052d2b99;display:flex;align-items:flex-end;z-index:20}
+#m-folha .caixa{max-height:90dvh;overflow-y:auto}
+.m-rolagem{max-height:50dvh;overflow-y:auto;display:grid;gap:8px}.m-rolagem .m-item{background:#e2efef}
+#m-aviso{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:30;margin:0;padding:12px;border-radius:12px;background:#c9241e;color:#fff;font-weight:700}
+/* resumo: o desenho encolhe e a área de baixo rola */
+body.m-resumo .area{flex:0 0 190px;min-height:0}
+body.m-resumo #painel{position:relative;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding-bottom:0}
+body.m-resumo #painel>*{flex:none}
+body.m-resumo .lista{max-height:none}
+@media(max-height:700px){body.m-resumo .area{flex-basis:150px}}
+#m-extras{display:grid;gap:10px}#m-extras h3{margin:6px 0 0;font-size:19px}#m-extras p{margin:0}
+#m-extras p:empty{display:none}
+#m-escolha{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e2efef;border-radius:14px;padding:6px 12px;font-weight:700}
+#m-escolha .link{flex:none;min-width:44px}
+#m-fotos{list-style:none;margin:0;padding:0;display:grid;gap:8px}#m-fotos:empty{display:none}
+#m-fotos li{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:8px;align-items:center}
+#m-fotos img{width:72px;height:56px;object-fit:cover;border-radius:10px}
+#m-fotos .q{width:44px;height:44px}
+.m-oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#m-barra{position:sticky;bottom:0;background:#fff;padding:8px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;border-top:1px solid #cfe0e0}
+#m-barra p{margin:0;font-size:15px}
+/* tela do cliente: botão discreto sobre o canto do 3D */
+.escolher{position:relative;height:0;z-index:2}
+.escolher button{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--turq);background:#052d2bd9;color:#fff;font-weight:700;font-size:15px}
+.escolher button[aria-pressed=true]{background:var(--turq);color:#04211f}
