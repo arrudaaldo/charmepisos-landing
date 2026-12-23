@@ -353,7 +353,9 @@ function proxima(a, de) { const n = a.paredes.length; for (let k = 1; k <= n; k+
 function focar(a, i) { const mudou = sel !== a.id; sel = a.id; ativa = i == null ? proxima(a, a.paredes.length - 1) : i; if (i == null && a.paredes.every((p) => p.medida != null)) ativa = 0; texto = ''; aviso = ''; mostrar(mudou); }
 /** próxima área sem medir, começando pela mais perto; se não houver, resumo */
 function adiante(a) { const l = obra.areas.filter((o) => o !== a && !feita(o)).sort((x, y) => dist(x.meio, a.meio) - dist(y.meio, a.meio)); if (l[0]) focar(l[0]); else acoes.passo('resumo'); }
-let tres = null, linhaP = 0, corP = PISOS[0].cores[0], altP = 1.05, rodaP = 'branco';
+let tres = null, linhaP = 0, corP = PISOS[0].cores[0], altP = 1.05, rodaP = 'branco', tomP = 0;
+/** pintura da parede, só para o cliente se enxergar na casa dele: não entra na medição nem na escolha */
+const TONS_PAREDE = [['Branca', '#fbfaf7'], ['Bege', '#cdb894'], ['Cinza clara', '#b4b7b8'], ['Cinza escura', '#7b8082']];
 const marcar = (a, v) => document.querySelectorAll(`#cliente [data-a=${a}]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
 const qualPiso = () => { $('qual').textContent = PISOS.find((l) => l.cores.includes(corP)).linha + ' · ' + corP.nome; marcarEscolha(); };
 const escolhaNaTela = () => { const l = PISOS.find((x) => x.cores.includes(corP)); return { linhaId: l.id, linha: l.linha, cor: corP.nome, rodape: rodaP }; };
@@ -401,9 +403,9 @@ const acoes = {
   apresentar() {
     const c = $('cliente'); if (tres) return;
     c.innerHTML = `<div class="topo"><b>Charme &amp; Pisos</b><span id="qual" role="status"></span><button class="q" data-a="sair3d" aria-label="Fechar a apresentação">${ic('x')}</button></div><div id="palco"></div>
-<div class="barra"><div class="ajustes"><div class="modos" role="group" aria-label="Vista"><button data-a="vista3d" data-v="planta" aria-pressed="false">Planta</button><button data-a="vista3d" data-v="tres" aria-pressed="true">3D</button><button data-a="vista3d" data-v="perto" aria-pressed="false">Perto</button></div><label class="altura"><span>Paredes</span><input type="range" id="alt3d" min="0" max="2.4" step="0.05" value="${altP}" aria-label="Altura das paredes"></label></div><div class="ajustes roda"><span>Rodapé</span><div class="modos" role="group" aria-label="Rodapé"><button data-a="rodape3d" data-v="branco" aria-pressed="${rodaP === 'branco'}">Branco</button><button data-a="rodape3d" data-v="piso" aria-pressed="${rodaP === 'piso'}">Cor do piso</button></div></div><div class="linhas" role="group" aria-label="Linha do piso">${PISOS.map((l, i) => `<button data-a="linha3d" data-v="${i}" aria-pressed="${i === linhaP}">${l.linha}</button>`).join('')}</div><div class="tons" id="tons" role="group" aria-label="Cor do piso"></div></div>`;
-    c.querySelector('.barra').prepend(c.querySelector('.linhas'), c.querySelector('.tons')); coresNaTela(); if (M) c.querySelector('.barra').insertAdjacentHTML('beforebegin', '<div class="escolher"><button data-a="escolher3d"></button></div>'); qualPiso(); c.hidden = false; document.querySelector('main').inert = true;
-    try { tres = Casa3D.montar($('palco'), emEscala(obra), { piso: corP, altura: altP, rodape: rodaP, parado: matchMedia('(prefers-reduced-motion: reduce)').matches }); }
+<div class="barra"><div class="ajustes"><div class="modos" role="group" aria-label="Vista"><button data-a="vista3d" data-v="planta" aria-pressed="false">Planta</button><button data-a="vista3d" data-v="tres" aria-pressed="true">3D</button><button data-a="vista3d" data-v="perto" aria-pressed="false">Perto</button></div><label class="altura"><span>Altura</span><input type="range" id="alt3d" min="0" max="2.4" step="0.05" value="${altP}" aria-label="Altura das paredes"></label></div><div class="ajustes roda"><span>Rodapé</span><div class="modos" role="group" aria-label="Rodapé"><button data-a="rodape3d" data-v="branco" aria-pressed="${rodaP === 'branco'}">Branco</button><button data-a="rodape3d" data-v="piso" aria-pressed="${rodaP === 'piso'}">Cor do piso</button></div></div><div class="linhas" role="group" aria-label="Linha do piso">${PISOS.map((l, i) => `<button data-a="linha3d" data-v="${i}" aria-pressed="${i === linhaP}">${l.linha}</button>`).join('')}</div><div class="tons" id="tons" role="group" aria-label="Cor do piso"></div></div>`;
+    c.querySelector('.barra').prepend(c.querySelector('.linhas'), c.querySelector('.tons')); coresNaTela(); c.querySelector('.barra').insertAdjacentHTML('beforebegin', `<div class="escolher"><div class="tintas" role="group" aria-label="Cor das paredes"><span>Parede</span>${TONS_PAREDE.map(([n, h], i) => `<button data-a="parede3d" data-v="${i}" aria-label="${n}" title="${n}" aria-pressed="${i === tomP}"><i style="background:${h}"></i></button>`).join('')}</div>${M ? '<button data-a="escolher3d"></button>' : ''}</div>`); qualPiso(); c.hidden = false; document.querySelector('main').inert = true;
+    try { tres = Casa3D.montar($('palco'), emEscala(obra), { piso: corP, altura: altP, rodape: rodaP, parede: TONS_PAREDE[tomP][1], parado: matchMedia('(prefers-reduced-motion: reduce)').matches }); }
     catch (e) { console.error(e); $('palco').innerHTML = '<p>Este aparelho não conseguiu abrir o 3D.</p>'; }
     c.querySelector('[data-a=sair3d]').focus({ preventScroll: true });
   },
@@ -415,6 +417,7 @@ const acoes = {
     rodaP = v; marcar('rodape3d', v); marcarEscolha(); if (!tres) return; tres.rodape(v);
     if (tres.distancia() > 6) acoes.vista3d('perto'); // de longe o rodapé é um risco: chega perto para comparar
   },
+  parede3d(v) { tomP = +v; marcar('parede3d', v); if (tres) tres.corParede(TONS_PAREDE[tomP][1]); },
   linha3d(v) { linhaP = +v; marcar('linha3d', v); coresNaTela(); },
   cor3d(v) { corP = PISOS[linhaP].cores[+v]; if (tres) tres.trocarPiso(corP); marcar('cor3d', v); qualPiso(); },
   fecharFolha,
@@ -534,7 +537,7 @@ if (M) M.ligar({
     obra = desenho ? JSON.parse(JSON.stringify(desenho)) : vazia();
     etapa = 'desenho'; ferr = 'parede'; sel = null; ativa = 0; texto = ''; ver = false; aviso = ''; passado = []; vivo = null; pt = null; g = null; dedos.clear(); alt = 0;
     const l = escolha ? PISOS.findIndex((x) => x.id === escolha.linhaId) : -1, c = l < 0 ? null : PISOS[l].cores.find((x) => x.nome === escolha.cor);
-    linhaP = c ? l : 0; corP = c || PISOS[0].cores[0]; rodaP = escolha ? escolha.rodape : 'branco'; altP = 1.05;
+    linhaP = c ? l : 0; corP = c || PISOS[0].cores[0]; rodaP = escolha ? escolha.rodape : 'branco'; altP = 1.05; tomP = 0;
     $('folha').hidden = true; if (tres) acoes.sair3d();
     mostrar(true);
   }

@@ -73,3 +73,10 @@ textarea{font:inherit;width:100%;border:2px solid #9dbdbd;border-radius:14px;pad
 .roda span{font-size:15px;font-weight:600}
 .ajustes:not(.roda) .modos{flex:1 1 58%}.ajustes:not(.roda) .altura{flex:1 1 42%}
 @media(min-width:760px){.barra{grid-template-columns:minmax(0,1fr) 380px}.barra .tons{grid-column:1}.barra .roda{grid-column:2;grid-row:2}}
+/* cor das paredes: sobre o canto do 3D, para não tirar espaço da casa */
+.escolher{position:relative;height:0;z-index:2}
+.tintas{position:absolute;right:10px;bottom:62px;display:grid;justify-items:center;padding:4px 2px;border-radius:16px;background:#052d2bd9}
+.tintas span{font-size:13px;font-weight:600;line-height:1.2;padding:2px 3px 0}
+.tintas button{width:44px;height:44px;padding:0;background:none;display:grid;place-items:center;border-radius:50%}
+.tintas i{width:28px;height:28px;border-radius:50%;border:2px solid #052d2b;box-shadow:0 0 0 1px #ffffff66}
+.tintas button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--turq)}

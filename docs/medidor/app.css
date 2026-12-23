@@ -39,6 +39,5 @@ body.m-resumo .lista{max-height:none}
 #m-barra{position:sticky;bottom:0;background:#fff;padding:8px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;border-top:1px solid #cfe0e0}
 #m-barra p{margin:0;font-size:15px}
 /* tela do cliente: botão discreto sobre o canto do 3D */
-.escolher{position:relative;height:0;z-index:2}
-.escolher button{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--turq);background:#052d2bd9;color:#fff;font-weight:700;font-size:15px}
-.escolher button[aria-pressed=true]{background:var(--turq);color:#04211f}
+.escolher>button{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--turq);background:#052d2bd9;color:#fff;font-weight:700;font-size:15px}
+.escolher>button[aria-pressed=true]{background:var(--turq);color:#04211f}
