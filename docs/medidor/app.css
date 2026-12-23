@@ -53,3 +53,4 @@ body.m-resumo .lista{max-height:none}
 .m-resumo-analise{display:grid;gap:8px;background:#fff;border-radius:14px;padding:12px;overflow-wrap:anywhere}
 #m-servicos{display:grid;gap:8px}#m-servicos ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}#m-servicos li{display:grid;gap:4px}
 .m-qtd{display:flex;align-items:center;gap:8px}.m-qtd input{flex:1;min-width:0;min-height:46px}.m-qtd b{min-width:32px}
+#m-app header [data-m=atualizar]:disabled svg{animation:m-gira 1s linear infinite}@keyframes m-gira{to{transform:rotate(360deg)}}
