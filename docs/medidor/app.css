@@ -38,6 +38,9 @@ body.m-resumo .lista{max-height:none}
 .m-oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #m-barra{position:sticky;bottom:0;background:#fff;padding:8px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;border-top:1px solid #cfe0e0}
 #m-barra p{margin:0;font-size:15px}
+.m-botoes{display:flex;gap:8px;align-items:stretch}.m-botoes>*{flex:1;min-width:0}
+.m-crm{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:4px 8px;border:2px solid var(--petroleo);border-radius:14px;color:var(--petroleo);font-weight:700;font-size:15px;line-height:1.2;text-decoration:none}
+.m-crm[hidden]{display:none}
 /* análise crítica e serviços */
 #m-app footer{display:grid;gap:8px}
 .m-pergunta{display:grid;gap:6px}

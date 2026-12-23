@@ -1,1 +1,1 @@
-window.MEDIDOR_VERSAO = '1.2 · baa9abb6';
+window.MEDIDOR_VERSAO = '1.3 · 10d96def';
