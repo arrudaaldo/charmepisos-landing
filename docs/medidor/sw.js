@@ -1,5 +1,5 @@
 // gerado por medidor/montar.mjs. Guarda só os arquivos do aplicativo; pedidos ao CRM passam direto.
-const CACHE = 'medidor-e3870962';
+const CACHE = 'medidor-baa9abb6';
 const ARQUIVOS = ["./","./estilo.css","./app.css","./casa3d.js","./motor.js","./app.js","./tela.js","./pisos.json","./icone-32.png","./icone-180.png","./icone-192.png","./icone-512.png","./manifest.webmanifest","./index.html","./versao.js"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));

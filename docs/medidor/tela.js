@@ -403,6 +403,8 @@ function conta(obra) {
     const larga = pj.filter((x) => x.largura > 0 && !cabe(x)).map((x) => x.id);
     if (!pj.every(cabe)) falta.push('porta-janela');
     pj.forEach((x) => { if (cabe(x) && x.acab in total) total[x.acab] += x.largura; });
+    // no vão da porta-janela não vai rodapé, em nenhum dos lados que levam piso (porta comum não desconta)
+    if (!a.fora && medida) janelas(obra).filter((x) => x.largura > 0 && a.v.some((p, i) => naParede(x, p, a.v[(i + 1) % a.v.length]).d < 30 && x.largura <= r.comprimentos[i] + 50)).forEach((x) => { rodape = Math.max(0, rodape - x.largura); });
     if (!a.fora && medida) { total.piso += piso; total.rodape += rodape; total.baguete += baguete; }
     if (!feita(a)) faltam.push(nomeDe(a));
     falta.forEach((f) => faltam.push(nomeDe(a) + ': ' + f));
@@ -741,7 +743,7 @@ const acoes = {
   },
   copiar() {
     const c = conta(obra), ok = c.areas.filter((x) => !x.a.fora && x.medida), t = c.total;
-    const txt = ['Medição', ...ok.map((x) => `${nomeDe(x.a)}: ${Motor.m2(x.piso / 1e6)} · rodapé ${Motor.metros(x.rodape)}`), '', `Piso: ${Motor.m2(t.piso / 1e6)}`, `Piso com 10%: ${Motor.m2(t.piso / 1e6 * 1.1)}`, `Rodapé: ${Motor.metros(t.rodape)}`, ...acabamentos(t).map(([n, mm]) => `${n}: ${Motor.metros(mm)}`), ...(portas().length ? [contaPortas()] : []), ...(c.faltam.length ? [`Falta medir: ${c.faltam.join(', ')}`] : [])].join('\n');
+    const txt = ['Medição', ...ok.map((x) => `${nomeDe(x.a)}: ${Motor.m2(x.piso / 1e6)} · rodapé ${Motor.metros(x.rodape)}`), '', `Piso: ${Motor.m2(t.piso / 1e6)}`, `Piso com 10%: ${Motor.m2(t.piso / 1e6 * 1.1)}`, `Rodapé: ${Motor.metros(t.rodape)}`, ...acabamentos(t).map(([n, mm]) => `${n}: ${Motor.metros(mm)}`), ...(portas().length ? [contaPortas()] : []), ...(c.faltam.length ? [`Falta medir: ${c.faltam.join(', ')}`] : []), ...(M && M.resumo ? M.resumo() : [])].join('\n');
     const manual = () => { abrirFolha(`<h2>Resumo</h2><p>Selecione o texto e copie.</p><textarea id="txt" readonly rows="9">${esc(txt)}</textarea><button class="link" data-a="fecharFolha">Fechar</button>`); $('txt').select(); };
     if (!navigator.clipboard) { manual(); return; }
     navigator.clipboard.writeText(txt).then(() => { aviso = 'Copiado. Agora é só colar no orçamento.'; quadro(); }, manual);
