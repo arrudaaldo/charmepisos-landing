@@ -23,8 +23,12 @@ let obra = vazia(), etapa = 'desenho', ferr = 'parede', sel = null, ativa = 0, t
 let vista = { x: 0, y: 0, w: 14000 }, prop = 1.2;
 /** móvel selecionado (desenho), medida de porta-janela ou móvel em foco (medidas), já puladas, retângulo sob o dedo */
 let mv = null, item = null, previa = null, etqItens = [];
+/** aviso de trena (linha própria) e animação do desenho entrando em proporção */
+let alerta = null, anim = null;
 const pulados = new Set();
 if (!M) try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && g.planta && Array.isArray(g.areas)) obra = g; } catch (e) { /* começa vazio */ }
+/** só o desenho entrou em proporção: guarda sem marcar a medição como alterada */
+const salvarQuieto = () => { if (M && M.ajustar) M.ajustar(obra); else salvar(); };
 const salvar = () => { if (M) { M.salvar(obra); return; } try { localStorage.setItem(CHAVE, JSON.stringify(obra)); } catch (e) { /* sem memória no navegador */ } };
 const px = () => vista.w / (svg.clientWidth || 390);
 const portas = () => obra.planta.portas || [];
@@ -52,11 +56,52 @@ function enquadrar(pts, folga) {
 }
 const enquadrarTudo = () => { const a = etapa === 'medidas' && area(); enquadrar(a ? a.v : obra.planta.nos, a ? 0.16 : 0.12); };
 
+/* ---------- desenho em proporção */
+const copiaDoDesenho = () => ({ planta: obra.planta, areas: obra.areas.map((a) => ({ v: a.v, meio: a.meio })), vista: { ...vista } });
+/** aplica o ajuste nas mesmas áreas (seleção e parede ativa continuam) e devolve como estava, para animar */
+function ajustarDesenho() {
+  const antes = copiaDoDesenho(), r = emProporcao(obra);
+  if (r.nova) { obra.planta = r.nova.planta; obra.areas.forEach((a, i) => Object.assign(a, r.nova.areas[i])); }
+  return { antes: r.nova ? antes : null, travado: r.travado };
+}
+/** o desenho no meio do caminho (só para mostrar; os dados já são os novos) */
+function obraNoCaminho() {
+  const t = anim.t, meio = (a, b) => a + (b - a) * t, ponto = (a, b) => ({ ...b, x: meio(a.x, b.x), y: meio(a.y, b.y) });
+  const junta = (l, velhos, f) => l && l.map((x) => { const o = velhos && velhos.find((y) => y.id === x.id); return o ? f(o, x) : x; });
+  const P = obra.planta, A = anim.antes.planta;
+  return { ...obra, planta: { ...P, nos: junta(P.nos, A.nos, ponto), portas: junta(P.portas, A.portas, ponto), moveis: junta(P.moveis, A.moveis, (a, b) => ({ ...ponto(a, b), w: meio(a.w, b.w), h: meio(a.h, b.h) })) },
+    areas: obra.areas.map((a, i) => { const o = anim.antes.areas[i]; return { ...a, v: a.v.map((p, k) => ponto(o.v[k], p)), meio: ponto(o.meio, a.meio) }; }) };
+}
+function pararAnimacao() { if (!anim) return; vista = anim.para; anim = null; }
+/** do desenho de antes ao atual em 250 ms, enquadrando a área em medição */
+function animar(antes) {
+  if (!antes || g) return; // com o dedo na planta, a vista não sai do lugar
+  enquadrarTudo();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { desenhar(); return; }
+  const esta = anim = { antes, t: 0, para: { ...vista } }, inicio = performance.now();
+  const passo = (agora) => {
+    if (anim !== esta) return;
+    const u = Math.max(0, Math.min(1, (agora - inicio) / 250)), t = u * u * (3 - 2 * u), a = antes.vista, b = anim.para;
+    if (u >= 1) { pararAnimacao(); desenhar(); return; }
+    anim.t = t; vista = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t };
+    desenhar(); requestAnimationFrame(passo);
+  };
+  vista = { ...antes.vista }; desenhar(); requestAnimationFrame(passo);
+}
+/** ao abrir para medir (inclusive medição antiga): põe o desenho em proporção antes de mostrar */
+function abrirEmProporcao(mostra) {
+  salvar(); // o que ainda não foi guardado (um desfazer, por exemplo) conta como mudança; o ajuste não
+  const r = ajustarDesenho();
+  if (r.antes) salvarQuieto();
+  mostra();
+  animar(r.antes);
+}
+
 /* ---------- desenho */
-function portaSvg(planta, x) {
+function portaSvg(planta, x, porta = PORTA) {
   const w = Motor.paredeDaPorta(planta, x, 1500);
   if (!w) return '';
-  const pj = x.tipo === 'janela', L = dist(w.a, w.b) || 1, l = pj ? Math.min(1800, L * 0.85) : Math.min(PORTA, L * 0.8), u = { x: (w.b.x - w.a.x) / L, y: (w.b.y - w.a.y) / L }, t = Math.max(l / 2, Math.min(L - l / 2, dist(w.a, w.q)));
+  const pj = x.tipo === 'janela', L = dist(w.a, w.b) || 1, l = pj ? Math.min(1800, L * 0.85) : Math.min(porta, L * 0.8), u = { x: (w.b.x - w.a.x) / L, y: (w.b.y - w.a.y) / L }, t = Math.max(l / 2, Math.min(L - l / 2, dist(w.a, w.q)));
   const A = { x: w.a.x + u.x * (t - l / 2), y: w.a.y + u.y * (t - l / 2) }, B = { x: A.x + u.x * l, y: A.y + u.y * l }, g = x.giro || 0;
   if (pj) { // duas folhas de correr: linhas finas paralelas, sem arco
     const p = (t, s) => (A.x + u.x * l * t - u.y * 90 * s) + ' ' + (A.y + u.y * l * t + u.x * 90 * s);
@@ -65,11 +110,22 @@ function portaSvg(planta, x) {
   const H = g % 2 ? B : A, F = g % 2 ? A : B, s = g > 1 ? -1 : 1, D = { x: H.x - u.y * l * s, y: H.y + u.x * l * s };
   return `<path class="vao" d="M${A.x} ${A.y}L${B.x} ${B.y}"/><path class="porta" d="M${H.x} ${H.y}L${D.x} ${D.y}A${l} ${l} 0 0 ${(g % 2 === 1) === (g > 1) ? 0 : 1} ${F.x} ${F.y}"/>`;
 }
+/** porta comum de 0,90 m no tamanho do desenho; sem nenhuma parede medida, um tamanho fixo */
+function tamanhoPorta(obra) {
+  const e = obra.areas.flatMap((a) => { const r = resolver(a), ok = pronto(r); return a.paredes.map((p, i) => dist(a.v[i], a.v[(i + 1) % a.v.length]) / (ok ? r.comprimentos[i] : p.medida)).filter((x) => x > 0 && Number.isFinite(x)); }).sort((a, b) => a - b);
+  return e.length ? 900 * e[e.length >> 1] : PORTA;
+}
 const poli = (v) => 'M' + v.map((p) => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L') + 'Z';
 function desenhar() {
+  if (!anim) { pintar(); return; }
+  const real = obra;
+  obra = obraNoCaminho();
+  try { pintar(); } finally { obra = real; }
+}
+function pintar() {
   prop = svg.clientHeight / (svg.clientWidth || 1) || prop;
   svg.setAttribute('viewBox', `${vista.x} ${vista.y} ${vista.w} ${vista.w * prop}`);
-  const k = px(), h = [], planta = vivo || obra.planta, nos = new Map(planta.nos.map((n) => [n.id, n])), medindo = etapa === 'medidas';
+  const k = px(), h = [], planta = vivo || obra.planta, nos = new Map(planta.nos.map((n) => [n.id, n])), medindo = etapa === 'medidas', porta = tamanhoPorta(obra);
   let g = 1000; while (g / k < 22) g *= 2;
   for (let x = Math.ceil(vista.x / g) * g; x < vista.x + vista.w; x += g) h.push(`<path class="grade" d="M${x} ${vista.y}v${vista.w * prop}"/>`);
   for (let y = Math.ceil(vista.y / g) * g; y < vista.y + vista.w * prop; y += g) h.push(`<path class="grade" d="M${vista.x} ${y}h${vista.w}"/>`);
@@ -93,7 +149,7 @@ function desenhar() {
   }
   (planta.portas || []).forEach((x) => {
     const marca = etapa === 'desenho' && ferr === 'porta';
-    h.push(`<g class="${(marca && x.id === pt) || (foco && foco.id === x.id) ? 'psel' : marca && emAberto(x) ? 'paberta' : ''}">${portaSvg(planta, x)}</g>`);
+    h.push(`<g class="${(marca && x.id === pt) || (foco && foco.id === x.id) ? 'psel' : marca && emAberto(x) ? 'paberta' : ''}">${portaSvg(planta, x, porta)}</g>`);
     const sig = siglaPorta(x);
     if (!marca || !sig || vivo) return;
     const w = (sig.length * 6.500 + 12) * k, p = x.tipo === 'janela' ? paraDentro(obra, x, 18 * k) : x;
@@ -113,7 +169,8 @@ function desenhar() {
     if (!foco) h.push(`<path class="ativa" d="M${A.x} ${A.y}L${B.x} ${B.y}"/>`);
     ordem.forEach((i) => {
       const a = v[i], b = v[(i + 1) % n], L = dist(a, b) || 1, d = { x: -(b.y - a.y) / L, y: (b.x - a.x) / L }, on = !foco && i === ativa, med = eu.paredes[i].medida, calc = r.origem[i] === 'calculada';
-      const t = on && texto ? texto + ' m' : med != null ? (ver || on ? Motor.metros(med) : '✓') : calc ? (ver || on ? Motor.metros(r.comprimentos[i]) : '=') : '?', w = Math.max(30, t.length * 8.500 + 14) * k;
+      const sug = on && !texto && sugestaoDe(obra, eu, i);
+      const t = sug ? (ver ? Motor.metros(sug.mm) : '•••') : on && texto ? texto + ' m' : med != null ? (ver || on ? Motor.metros(med) : '✓') : calc ? (ver || on ? Motor.metros(r.comprimentos[i]) : '=') : '?', w = Math.max(30, t.length * 8.500 + 14) * k;
       // etiqueta do lado de dentro; se bater em outra, tenta outro ponto da parede ou o lado de fora
       let x, y, menor = Infinity;
       for (const [lado, f] of [[1, 0.5], [1, 0.3], [1, 0.7], [-1, 0.5], [-1, 0.3], [-1, 0.7]]) {
@@ -125,7 +182,7 @@ function desenhar() {
       }
       feitas.push({ x, y, w });
       const ruim = r.fechamento.situacao === 'erro' && r.fechamento.suspeitas.includes(i);
-      h.push(`<g class="cota ${on ? 'on' : ruim ? 'ruim' : med != null ? 'ok' : calc ? 'calc' : ''}"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}"/><text x="${x}" y="${y}" font-size="${15 * k}">${t}</text></g>`);
+      h.push(`<g class="cota ${sug ? 'sug' : on ? 'on' : ruim ? 'ruim' : med != null ? 'ok' : calc ? 'calc' : ''}"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}"/><text x="${x}" y="${y}" font-size="${15 * k}">${t}</text></g>`);
     });
     // etiquetas das larguras de porta-janela e das medidas dos móveis
     etqItens = [];
@@ -237,10 +294,12 @@ function acertar(obra, minimo, folga, moveu) {
     paredes.forEach((p, i) => {
       const a = v[i], b = v[(i + 1) % n];
       if (giro >= 0) { const o = dono.paredes[(i + giro) % n]; p.medida = o.medida; p.eco = o.eco; return; }
-      for (const o of antigas) {
-        const j = o.v.findIndex((q, x) => dist(q, a) < folga && dist(o.v[(x + 1) % o.v.length], b) < folga);
-        if (j >= 0) { p.medida = o.paredes[j].medida; p.eco = o.paredes[j].eco; break; }
-      }
+      // a mais próxima: paredes curtas vizinhas podem caber as duas dentro da folga
+      let perto = folga;
+      antigas.forEach((o) => o.v.forEach((q, j) => {
+        const d = Math.max(dist(q, a), dist(o.v[(j + 1) % o.v.length], b));
+        if (d < perto) { perto = d; p.medida = o.paredes[j].medida; p.eco = o.paredes[j].eco; }
+      }));
     });
     const antes = daqui.reduce((s, o) => s + o.paredes.filter((p) => p.medida != null).length, 0);
     const area = { id: dono ? dono.id : novoId(), n: dono ? dono.n : 0, nome: dono ? dono.nome : '', fora: !!(dono && dono.fora), v, paredes, meio: null };
@@ -510,6 +569,272 @@ function acomodar(obra, antes, tol) {
   return { lista, saiu };
 }
 
+/* ---- desenho em proporção, medida sugerida e diferença de trena */
+/** parede do outro lado, somada entre dois trechos */
+const PAREDE = 120;
+/** colunas (c = 'x') ou fileiras ('y'): cantos ligados por paredes retas têm a mesma coordenada */
+function fileiras(planta, c) {
+  const nos = new Map(planta.nos.map((n) => [n.id, n])), dono = new Map(planta.nos.map((n) => [n.id, n.id])), raiz = (k) => { while (dono.get(k) !== k) k = dono.get(k); return k; };
+  planta.linhas.forEach((l) => { if (Math.abs(nos.get(l.a)[c] - nos.get(l.b)[c]) < 1) dono.set(raiz(l.a), raiz(l.b)); });
+  return new Map(planta.nos.map((n) => [n.id, raiz(n.id)]));
+}
+/** as paredes retas como trechos entre duas colunas (deitadas) ou duas fileiras (em pé); lado = para onde fica a área; mm = null quando não se sabe */
+function trechos(obra) {
+  const col = { x: fileiras(obra.planta, 'x'), y: fileiras(obra.planta, 'y') }, r = [];
+  obra.areas.forEach((a) => {
+    const res = resolver(a);
+    a.paredes.forEach((p, i) => {
+      if (inclinada(p)) return;
+      const u = a.v[i], w = a.v[(i + 1) % a.v.length], eixo = Math.abs(w.x - u.x) > Math.abs(w.y - u.y) ? 'x' : 'y';
+      const [de, ate] = (u[eixo] < w[eixo] ? [u, w] : [w, u]).map((q) => obra.planta.nos.find((n) => dist(n, q) < 2));
+      if (!de || !ate) return;
+      r.push({ a, i, eixo, lado: Math.sign(w[eixo] - u[eixo]), g0: col[eixo].get(de.id), g1: col[eixo].get(ate.id), p0: de[eixo], p1: ate[eixo], mm: p.medida ?? (pronto(res) ? Math.round(res.comprimentos[i]) : null), digitada: p.medida != null && !p.eco });
+    });
+  });
+  return r;
+}
+/**
+ * Caminhos de trechos emendados da linha g até a linha fim (posição p): soma, emendas com parede e pontas.
+ * Todos do mesmo lado: a mesma parede vista pelas duas faces não se mistura.
+ */
+function caminhos(lista, eixo, g, fim, p, ate = [], saida = []) {
+  for (const t of lista) {
+    if (saida.length >= 60) break;
+    if (t.eixo !== eixo || t.g0 !== g || t.p1 > p + 1 || t.p1 - t.p0 <= 1 || (ate.length && t.lado !== ate[0].lado)) continue;
+    const c = [...ate, t];
+    if (t.g1 === fim) {
+      let soma = 0, emendas = 0;
+      c.forEach((x, k) => { soma += x.mm; if (k && c[k - 1].a !== x.a) emendas++; });
+      saida.push({ pecas: c, soma, emendas });
+    } else caminhos(lista, eixo, t.g1, fim, p, c, saida);
+  }
+  return saida;
+}
+/**
+ * Medida provável de uma parede reta ainda sem medida, a partir das outras (nunca de outra sugestão).
+ * Devolve { mm, motivo } ou null.
+ */
+function sugestaoDe(obra, a, i) {
+  const p = a.paredes[i];
+  if (a.fora || !p || p.medida != null || inclinada(p) || resolver(a).origem[i] === 'calculada') return null;
+  const todos = trechos(obra), eu = todos.find((t) => t.a === a && t.i === i);
+  if (!eu) return null;
+  const sei = todos.filter((t) => t.mm != null && !(t.a === a && t.i === i));
+  const juntas = (n) => (n ? `soma dos trechos + ${n * PAREDE / 10} cm de parede` : 'soma dos trechos');
+  const alinhada = sei.filter((t) => t.eixo === eu.eixo && t.g0 === eu.g0 && t.g1 === eu.g1).map((t) => ({ mm: t.mm, motivo: 'igual à parede alinhada' }));
+  const soma = caminhos(sei, eu.eixo, eu.g0, eu.g1, eu.p1).filter((c) => c.pecas.length > 1).map((c) => ({ mm: c.soma + c.emendas * PAREDE, motivo: juntas(c.emendas) }));
+  // a parede inteira é conhecida e só falta este pedaço
+  const resto = [];
+  sei.forEach((t) => {
+    if (t.eixo !== eu.eixo || t.p0 > eu.p0 + 1 || t.p1 < eu.p1 - 1 || (t.g0 === eu.g0 && t.g1 === eu.g1)) return;
+    const outros = sei.filter((x) => x !== t);
+    const vizinhos = outros.filter((x) => x.lado === eu.lado);
+    const antes = t.g0 === eu.g0 ? [{ pecas: [], soma: 0, emendas: 0 }] : caminhos(vizinhos, eu.eixo, t.g0, eu.g0, eu.p0);
+    const depois = t.g1 === eu.g1 ? [{ pecas: [], soma: 0, emendas: 0 }] : caminhos(vizinhos, eu.eixo, eu.g1, t.g1, t.p1);
+    antes.forEach((x) => depois.forEach((y) => {
+      const n = x.emendas + y.emendas + (x.pecas.length && x.pecas[x.pecas.length - 1].a !== a ? 1 : 0) + (y.pecas.length && y.pecas[0].a !== a ? 1 : 0);
+      resto.push({ mm: t.mm - x.soma - y.soma - n * PAREDE, motivo: 'o que sobra da parede inteira' });
+    }));
+  });
+  const l = [...alinhada, ...soma, ...resto];
+  if (!l.length) return null;
+  const v = l.map((x) => x.mm);
+  return Math.max(...v) - Math.min(...v) <= 50 && l[0].mm >= 100 ? { mm: Math.round(l[0].mm), motivo: l[0].motivo } : null;
+}
+/** maior diferença entre esta medida digitada e as digitadas na mesma parede, ou alinhada, de outra área */
+function diferencaDe(todos, eu) {
+  if (!eu || !eu.digitada) return 0;
+  return todos.reduce((m, t) => (t.a !== eu.a && t.digitada && t.eixo === eu.eixo && t.g0 === eu.g0 && t.g1 === eu.g1 ? Math.max(m, Math.abs(t.mm - eu.mm)) : m), 0);
+}
+/** parede inteira x trechos do outro lado: a espessura que sobra por parede tem que ser plausível (50 a 300 mm) */
+function trechosNaoBatem(todos, eu) {
+  const sei = todos.filter((t) => t.mm != null);
+  return sei.some((inteira) => {
+    const l = caminhos(sei.filter((x) => x !== inteira), inteira.eixo, inteira.g0, inteira.g1, inteira.p1).filter((c) => c.pecas.length > 1 && c.emendas && (inteira === eu || c.pecas.includes(eu)));
+    return l.length > 0 && !l.some((c) => { const e = (inteira.mm - c.soma) / c.emendas; return e >= 50 && e <= 300; });
+  });
+}
+/** aviso depois de medir a parede i; alinhou = o desenho ficou em proporção */
+function avisoDeTrena(obra, a, i, alinhou, ver) {
+  const todos = trechos(obra), eu = todos.find((t) => t.a === a && t.i === i);
+  if (!eu || a.paredes[i].medida == null) return '';
+  const d = diferencaDe(todos, eu);
+  if (d > 50) return 'Paredes alinhadas com diferença grande. Confira.';
+  if (d >= 1) return `Diferença ${ver ? (d < 10 ? `de ${d} mm ` : `de ${Math.round(d / 10)} cm `) : ''}entre os lados.${alinhou ? ' Desenho alinhado.' : ''}`;
+  return trechosNaoBatem(todos, eu) ? 'Parede inteira e trechos não batem. Confira.' : '';
+}
+/**
+ * Posições em mm para a TELA: a mesma ideia de emEscala (as medidas mandam, o desenho cuida do resto), mas
+ * colunas e fileiras ficam exatas, parede inclinada não muda de ângulo sozinha e a escala do que não foi medido
+ * também é incógnita (assim repetir não move nada). null = sem medida ou sem solução.
+ */
+function posicoesDaTela(obra) {
+  const nos = obra.planta.nos, linhas = obra.planta.linhas, ix = new Map(nos.map((n, i) => [n.id, i]));
+  const col = fileiras(obra.planta, 'x'), fil = fileiras(obra.planta, 'y'), vx = new Map(), vy = new Map();
+  let n = 0;
+  nos.forEach((p) => { if (!vx.has(col.get(p.id))) vx.set(col.get(p.id), n++); });
+  nos.forEach((p) => { if (!vy.has(fil.get(p.id))) vy.set(fil.get(p.id), n++); });
+  const X = (i) => vx.get(col.get(nos[i].id)), Y = (i) => vy.get(fil.get(nos[i].id)), K = n, por = (q) => nos.findIndex((o) => dist(o, q) < 2);
+  const eqs = [];
+  let medidas = 0;
+  obra.areas.forEach((a) => {
+    const r = resolver(a), tortas = a.paredes.filter(inclinada).length;
+    a.paredes.forEach((p, i) => {
+      const j = (i + 1) % a.v.length, u = a.v[i], w = a.v[j], de = por(u), ate = por(w);
+      if (de < 0 || ate < 0) return;
+      const torta = inclinada(p), L = dist(u, w) || 1, g = p.ang * Math.PI / 180;
+      // a inclinada usa o ângulo guardado na área (o mesmo da conta); a reta, o do desenho
+      const ux = torta ? Math.cos(g) : (w.x - u.x) / L, uy = torta ? Math.sin(g) : (w.y - u.y) / L;
+      // o ângulo sai das outras medidas (ver resolver); senão é o da área, que não pode mudar
+      const livre = torta && tortas === 1 && a.paredes.every((q) => q === p || q.medida != null);
+      const difx = [[X(ate), 1], [X(de), -1]], dify = [[Y(ate), 1], [Y(de), -1]];
+      const len = pronto(r) ? r.comprimentos[i] : p.medida;
+      if (len > 0 && !torta) { const emX = Math.abs(ux) > Math.abs(uy); eqs.push([emX ? difx : dify, Math.sign(emX ? ux : uy) * len, 1]); medidas++; }
+      else if (len > 0 && pronto(r)) { eqs.push([difx, r.vertices[j].x - r.vertices[i].x, 1], [dify, r.vertices[j].y - r.vertices[i].y, 1]); medidas++; }
+      else if (len > 0 && !livre) { eqs.push([difx, ux * len, 1], [dify, uy * len, 1]); medidas++; }
+      if (!torta) return;
+      if (!livre) eqs.push([[...difx.map(([v, c]) => [v, c * uy]), ...dify.map(([v, c]) => [v, -c * ux])], 0, 1e7]);
+      // cantos no meio da parede inclinada continuam em cima dela
+      nos.forEach((q, m) => {
+        const onde = naParede(q, u, w);
+        if (m === de || m === ate || onde.d > 0.5) return;
+        eqs.push([[[X(m), 1], [X(de), onde.t - 1], [X(ate), -onde.t]], 0, 1e7], [[[Y(m), 1], [Y(de), onde.t - 1], [Y(ate), -onde.t]], 0, 1e7]);
+      });
+    });
+  });
+  if (!medidas || !obra.areas.some((a) => a.paredes.some((p) => p.medida != null))) return null;
+  // cada pedaço solto do desenho fica preso no lugar por um canto
+  const junto = new Map(nos.map((p, i) => [i, i])), raiz = (i) => { while (junto.get(i) !== i) i = junto.get(i); return i; };
+  linhas.forEach((l) => junto.set(raiz(ix.get(l.a)), raiz(ix.get(l.b))));
+  let ref = nos.map((p) => ({ x: p.x, y: p.y })), pos = null;
+  for (let volta = 0; volta < 8; volta++) {
+    const M = Array.from({ length: n + 1 }, () => new Float64Array(n + 2));
+    const por1 = ([t, alvo, peso]) => t.forEach(([i, c]) => { t.forEach(([j, d]) => { M[i][j] += peso * c * d; }); M[i][n + 1] += peso * c * alvo; });
+    eqs.forEach(por1);
+    linhas.forEach((l) => {
+      const i = ix.get(l.a), j = ix.get(l.b);
+      if (X(i) !== X(j)) por1([[[X(j), 1], [X(i), -1], [K, ref[i].x - ref[j].x]], 0, 1e-4]);
+      if (Y(i) !== Y(j)) por1([[[Y(j), 1], [Y(i), -1], [K, ref[i].y - ref[j].y]], 0, 1e-4]);
+    });
+    nos.forEach((p, i) => { if (raiz(i) === i) { por1([[[X(i), 1], [K, -ref[i].x]], 0, 1]); por1([[[Y(i), 1], [K, -ref[i].y]], 0, 1]); } });
+    const s = eliminar(M), k = s[K];
+    if (!s.every(Number.isFinite) || !(k > 0)) return null;
+    const novo = nos.map((p, i) => ({ x: s[X(i)], y: s[Y(i)] }));
+    const andou = pos ? Math.max(...novo.map((p, i) => dist(p, pos[i]))) : Infinity;
+    pos = novo; ref = novo.map((p) => ({ x: p.x / k, y: p.y / k }));
+    if (andou < 0.05) break;
+  }
+  return pos;
+}
+/** móvel na área já redimensionada: lado encostado vai junto com a parede; o resto segue a proporção */
+function levarMovel(m, v, nv) {
+  const e = eixos(m.ang), velhas = paredesEm(v, e), novas = new Map(paredesEm(nv, e).map((l) => [l.i, l.c])), c = caixaEm(cantosMovel(m), e), cv = caixaEm(v, e), cn = caixaEm(nv, e);
+  const mapa = (eixo) => {
+    const pts = [[cv[eixo + '0'], cn[eixo + '0']], [cv[eixo + '1'], cn[eixo + '1']], ...velhas.filter((l) => l.eixo === eixo && novas.has(l.i)).map((l) => [l.c, novas.get(l.i)])].sort((p, q) => p[0] - q[0]);
+    const l = pts.filter((p, i) => !i || (p[0] - pts[i - 1][0] > EPS && p[1] >= pts[i - 1][1]));
+    return (x) => {
+      const i = l.findIndex((p) => p[0] >= x);
+      if (i === 0) return x + l[0][1] - l[0][0];
+      if (i < 0) return x + l[l.length - 1][1] - l[l.length - 1][0];
+      const [a, b] = [l[i - 1], l[i]];
+      return a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1]);
+    };
+  };
+  const f = { a: mapa('a'), b: mapa('b') }, lado = bordas(c).map((s) => {
+    const l = velhas.filter((p) => p.eixo === s.eixo && Math.abs(p.c - s.c) < EPS && comum(s, p) > EPS && novas.has(p.i)).sort((x, y) => comum(s, y) - comum(s, x))[0];
+    return l ? novas.get(l.i) : f[s.eixo](s.c);
+  });
+  return comCaixa(m, { b0: lado[0], a1: lado[1], b1: lado[2], a0: lado[3] });
+}
+/** dois segmentos se cruzam ou se tocam */
+function tocam(a, b, c, d) {
+  const lado = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  return (lado(a, b, c) * lado(a, b, d) < 0 && lado(c, d, a) * lado(c, d, b) < 0) || naParede(a, c, d).d < 1 || naParede(b, c, d).d < 1 || naParede(c, a, b).d < 1 || naParede(d, a, b).d < 1;
+}
+/** a trava: depois do ajuste, paredes, áreas e TODAS as contas têm que ser as mesmas */
+function continuaIgual(antes, depois) {
+  const P = antes.planta, Q = depois.planta, de = new Map(P.nos.map((n) => [n.id, n])), para = new Map(Q.nos.map((n) => [n.id, n]));
+  if (!Q.nos.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y))) return false;
+  const vira = (a, b, c, d) => (b.x - a.x) * (d.x - c.x) + (b.y - a.y) * (d.y - c.y) <= 0;
+  const L = P.linhas;
+  for (let i = 0; i < L.length; i++) {
+    if (vira(de.get(L[i].a), de.get(L[i].b), para.get(L[i].a), para.get(L[i].b))) return false;
+    for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j];
+      if (a.a === b.a || a.a === b.b || a.b === b.a || a.b === b.b) continue;
+      if (tocam(para.get(a.a), para.get(a.b), para.get(b.a), para.get(b.b)) && !tocam(de.get(a.a), de.get(a.b), de.get(b.a), de.get(b.b))) return false;
+    }
+  }
+  const faces = (p) => Motor.areasFechadas(p).map((f) => f.vertices), f0 = faces(P), f1 = faces(Q);
+  if (f0.length !== f1.length || String(f0.map((f) => f.length).sort()) !== String(f1.map((f) => f.length).sort())) return false;
+  // área menor que isto some na próxima edição do desenho (ver trocar/acertar): 20 px com a planta inteira na tela
+  const xs = Q.nos.map((n) => n.x), ys = Q.nos.map((n) => n.y), px1 = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1500) * 1.24 / 390;
+  if (!depois.areas.every((a, k) => {
+    const o = antes.areas[k], n = a.v.length, novas = Motor.paredesDeVertices(a.v);
+    if (Math.abs(chao(a.v)) < Math.min(Math.abs(chao(o.v)), (20 * px1) ** 2)) return false;
+    if (!(chao(a.v) * chao(o.v) > 0) || !a.v.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) return false;
+    if (o.v.some((p, i) => vira(p, o.v[(i + 1) % n], a.v[i], a.v[(i + 1) % n]))) return false;
+    return a.paredes.every((p, i) => inclinada(p) === inclinada(o.paredes[i]) && inclinada(novas[i]) === inclinada(o.paredes[i]) && p.medida === o.paredes[i].medida && p.eco === o.paredes[i].eco);
+  })) return false;
+  const onde = (obra, x) => { const w = Motor.paredeDaPorta(obra.planta, x, 1500), dona = donaDe(obra, x); return (w ? w.linha.id : '') + ' ' + (dona ? dona.id : ''); };
+  if ((P.portas || []).some((x, i) => onde(antes, x) !== onde(depois, Q.portas[i]))) return false;
+  if (moveisDe(antes).some((m, i) => (areaDe(antes.areas, m) || {}).id !== (areaDe(depois.areas, moveisDe(depois)[i]) || {}).id)) return false;
+  const c0 = conta(antes), c1 = conta(depois), perto = (a, b, t) => Math.abs(a - b) <= t;
+  if (!perto(c0.total.piso, c1.total.piso, 1000) || ['rodape', 'baguete', 'cantoneira', 'lalta', 'lbaixa'].some((k) => !perto(c0.total[k], c1.total[k], 1))) return false;
+  if (String(c0.faltam) !== String(c1.faltam)) return false;
+  return antes.areas.every((a) => {
+    const x = c0.por.get(a.id), y = c1.por.get(a.id);
+    if (x.r.fechamento.situacao !== y.r.fechamento.situacao || String(x.larga) !== String(y.larga) || String(x.moveis.map((m) => m.grande)) !== String(y.moveis.map((m) => m.grande))) return false;
+    return !x.medida || (perto(x.piso, y.piso, 1000) && perto(x.rodape, y.rodape, 1) && x.r.comprimentos.every((v, i) => perto(v, y.r.comprimentos[i], 1)));
+  });
+}
+/**
+ * O desenho em proporção com as medidas, do mesmo tamanho na tela. Não muda `obra`.
+ * { nova: { planta, areas } | null, travado } — nova null e travado false: já está em proporção (ou nada medido).
+ */
+function emProporcao(obra) {
+  const nada = { nova: null, travado: false }, preso = { nova: null, travado: true };
+  if (!obra.areas.some((a) => a.paredes.some((p) => p.medida != null))) return nada;
+  // planta impossível (área que não fecha, ou paredes alinhadas muito diferentes): não mexe
+  const todos = trechos(obra);
+  if (obra.areas.some((a) => resolver(a).fechamento.situacao === 'erro') || todos.some((t) => diferencaDe(todos, t) > 50)) return preso;
+  const pos = posicoesDaTela(obra);
+  if (!pos) return preso;
+  const nos = obra.planta.nos, caixa = (l) => { const x = l.map((p) => p.x), y = l.map((p) => p.y), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y); return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, d: Math.hypot(x1 - x0, y1 - y0) }; };
+  const de = caixa(nos), para = caixa(pos), s = de.d / para.d;
+  if (!Number.isFinite(s) || !(s > 0)) return preso;
+  const novos = nos.map((n, i) => ({ ...n, x: de.x + (pos[i].x - para.x) * s, y: de.y + (pos[i].y - para.y) * s }));
+  if (novos.every((n, i) => dist(n, nos[i]) < 1)) return nada;
+  const porId = new Map(novos.map((n) => [n.id, n]));
+  const planta = { ...obra.planta, nos: novos };
+  if (planta.portas) planta.portas = planta.portas.map((x) => {
+    const w = Motor.paredeDaPorta(obra.planta, x, 1500);
+    if (!w) return x;
+    const t = dist(w.a, w.q) / (dist(w.a, w.b) || 1), a = porId.get(w.linha.a), b = porId.get(w.linha.b);
+    return { ...x, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  });
+  const areas = obra.areas.map((a) => {
+    const v = a.v.map((q) => { const i = nos.findIndex((n) => dist(n, q) < 2); return i < 0 ? { ...q } : { x: novos[i].x, y: novos[i].y }; });
+    const linhas = Motor.paredesDeVertices(v), m = centro(v);
+    // o ângulo guardado não muda: apagar uma medida volta a fazer a mesma conta de antes
+    return { ...a, v, paredes: a.paredes.map((p, i) => ({ ...p, nominal: linhas[i].nominal })), meio: { x: m.x, y: m.y, d: m.d } };
+  });
+  if (planta.moveis) planta.moveis = planta.moveis.map((m) => { const k = obra.areas.indexOf(areaDe(obra.areas, m)); return k < 0 ? m : levarMovel(m, obra.areas[k].v, areas[k].v); });
+  const nova = { ...obra, planta, areas };
+  return continuaIgual(obra, nova) ? { nova: { planta, areas }, travado: false } : preso;
+}
+
+/** resolve o sistema (matriz com a coluna do resultado no fim) */
+function eliminar(M) {
+  const N = M.length;
+  for (let q = 0; q < N; q++) {
+    let m = q; for (let i = q + 1; i < N; i++) if (Math.abs(M[i][q]) > Math.abs(M[m][q])) m = i;
+    [M[q], M[m]] = [M[m], M[q]];
+    for (let i = 0; i < N; i++) if (i !== q && M[i][q]) { const f = M[i][q] / M[q][q]; for (let j = q; j <= N; j++) M[i][j] -= f * M[q][j]; }
+  }
+  return M.map((f, i) => f[N] / f[i]);
+}
+
 /**
  * A casa em metros para o 3D. O desenho não tem escala, então cada canto vai para onde as medidas mandam
  * (mínimos quadrados); o que ainda não foi medido segue a proporção do desenho.
@@ -536,12 +861,7 @@ function emEscala(obra) {
   const xy = ['x', 'y'].map((c, e) => {
     const M = nos.map((n, i) => { const f = new Float64Array(N + 1); f[i] = 1e-7; f[N] = 1e-7 * n[c] * k; return f; });
     eqs[e].forEach(([i, j, d, w]) => { M[i][i] += w; M[j][j] += w; M[i][j] -= w; M[j][i] -= w; M[i][N] -= w * d; M[j][N] += w * d; });
-    for (let q = 0; q < N; q++) {
-      let m = q; for (let i = q + 1; i < N; i++) if (Math.abs(M[i][q]) > Math.abs(M[m][q])) m = i;
-      [M[q], M[m]] = [M[m], M[q]];
-      for (let i = 0; i < N; i++) if (i !== q && M[i][q]) { const f = M[i][q] / M[q][q]; for (let j = q; j <= N; j++) M[i][j] -= f * M[q][j]; }
-    }
-    return M.map((f, i) => f[N] / f[i]);
+    return eliminar(M);
   });
   let pos = nos.map((n, i) => ({ x: xy[0][i], y: xy[1][i] }));
   const leva = (q) => { // ponto do desenho → ponto na escala: pelo canto, ou pela parede onde ele está
@@ -561,7 +881,7 @@ function emEscala(obra) {
   (obra.planta.portas || []).forEach((x) => {
     const w = Motor.paredeDaPorta(obra.planta, x, 1500);
     if (!w) return;
-    const d = { t: dist(w.a, w.q) / (dist(w.a, w.b) || 1), largura: 0.8, giro: x.giro || 0, acab: x.acab };
+    const d = { t: dist(w.a, w.q) / (dist(w.a, w.b) || 1), largura: 0.9, giro: x.giro || 0, acab: x.acab };
     if (x.tipo === 'janela') { d.janela = true; d.largura = (x.largura || 1600) / 1000; }
     paredes.find((p) => p.id === w.linha.id).portas.push(d);
   });
@@ -638,7 +958,13 @@ function quadro() {
     const ultima = !obra.areas.some((o) => o !== a && (!feita(o) || aPedir(o).length));
     const avanca = ok && !aPedir(a).length, seguir = ultima ? 'Resumo' : 'Próxima área', rot = (!texto && avanca ? seguir : 'OK');
     h = `<div class="estado ${ok ? 'bom' : f.situacao === 'erro' ? 'ruim' : ''}"><button class="etq" data-a="nomear">${esc(nomeDe(a))}${ic('lapis')}</button><span>${msg}</span><button class="etq" data-a="fora">${a.fora ? 'Medir' : 'Não medir'}</button></div>`;
-    if (mesa.matches) h += `<form id="medida"><label for="campo">${it ? it.nome + ', em metros' : 'Medida da parede em vermelho, em metros'}</label><div class="linha"><input id="campo" inputmode="decimal" autocomplete="off" placeholder="2,75" value="${esc(texto)}"><button class="b" id="vai" data-seguir="${avanca ? seguir : ''}">${rot}</button></div></form><button class="link" data-a="tecla" data-v="pular">${it ? 'Pular esta medida' : 'Pular esta parede'}</button>`;
+    const trena = alerta && alerta.id === a.id && avisoDeTrena(obra, a, alerta.i, alerta.alinhou, ver);
+    if (trena) h += `<p class="alerta" role="status">${trena}</p>`;
+    // sugestão: só aparece; não conta até o OK
+    // digitando ela some, mas guarda o lugar para a planta não pular
+    const sug = !it && sugestaoDe(obra, a, ativa);
+    if (sug) h += `<p class="sug-linha" id="sug"${texto ? ' style="visibility:hidden"' : ''}><b>${ver ? Motor.metros(sug.mm) : '•••'}</b><span>Sugestão: ${sug.motivo}${ver ? '' : '. Toque no olho para ver'}</span></p>`;
+    if (mesa.matches) h += `<form id="medida"><label for="campo">${it ? it.nome + ', em metros' : 'Medida da parede em vermelho, em metros'}</label><div class="linha"><input id="campo" inputmode="decimal" autocomplete="off" placeholder="${sug ? (ver ? Motor.metros(sug.mm) : '•••') : '2,75'}"${sug ? ' class="sug"' : ''} value="${esc(texto)}"><button class="b" id="vai" data-seguir="${avanca ? seguir : ''}">${rot}</button></div></form><button class="link" data-a="tecla" data-v="pular">${it ? 'Pular esta medida' : 'Pular esta parede'}</button>`;
     else h += `<div class="teclas">${['1', '2', '3', 'x', '4', '5', '6', 'pular', '7', '8', '9', 'ok', ',', '0'].map((t) => `<button data-a="tecla" data-v="${t}" class="${t.length > 1 || t === 'x' ? 'f ' + t : ''}" ${t === 'x' ? 'aria-label="Apagar"' : ''}>${t === 'x' ? ic('apaga') : t === 'ok' ? rot : t === 'pular' ? 'Pular' : t}</button>`).join('')}</div>`;
   } else {
     const c = conta(obra), l = c.areas, com = l.filter((x) => !x.a.fora), ok = com.filter((x) => x.medida), t = c.total, oc = '•••';
@@ -654,7 +980,7 @@ function quadro() {
   if (M) M.quadro(etapa, painel);
   if ($('campo') && $('folha').hidden) $('campo').focus({ preventScroll: true });
 }
-function mostrar(enq) { quadro(); if (enq) enquadrarTudo(); desenhar(); }
+function mostrar(enq) { anim = null; quadro(); if (enq) enquadrarTudo(); desenhar(); }
 function abrirFolha(html) { folha = document.activeElement; $('folha').innerHTML = `<div class="caixa" role="dialog" aria-modal="true">${html}</div>`; $('folha').hidden = false; }
 function fecharFolha() { $('folha').hidden = true; if (folha && folha.focus) folha.focus(); }
 const nomeLivre = (b) => { let n = b, k = 2; while (obra.areas.some((a) => a.id !== sel && a.nome === n)) n = b + ' ' + k++; return n; };
@@ -685,7 +1011,7 @@ function alternarLado(i) {
   mudarMoveis(moveisDe(obra).map((o) => (o.id === m.id ? { ...m, lados } : o)));
 }
 /** sem parede escolhida e com a área fechada, o foco segue para o que falta medir nela */
-function focar(a, i) { const mudou = sel !== a.id; sel = a.id; ativa = i == null ? proxima(a, a.paredes.length - 1) : i; if (i == null && a.paredes.every((p) => p.medida != null)) ativa = 0; item = i == null && feita(a) ? proximoItem(a) : null; texto = ''; aviso = ''; mostrar(mudou); }
+function focar(a, i) { const mudou = sel !== a.id; sel = a.id; alerta = null; ativa = i == null ? proxima(a, a.paredes.length - 1) : i; if (i == null && a.paredes.every((p) => p.medida != null)) ativa = 0; item = i == null && feita(a) ? proximoItem(a) : null; texto = ''; aviso = ''; mostrar(mudou); }
 /** guarda a largura da porta-janela ou a medida do móvel (null apaga) */
 function medirItem(it, mm) {
   lembrar();
@@ -720,7 +1046,7 @@ const acoes = {
     const [campo, valor] = v.split(':');
     if (campo === 'tipo') { // trocar o tipo zera o que era do outro: a largura de porta comum não é medida
       if ((x.tipo === 'janela') === (valor === 'janela')) return;
-      trocar(Motor.alterarPorta(obra.planta, x.id, { tipo: valor, largura: valor === 'janela' ? null : 800, acab: undefined, corte: undefined }), true);
+      trocar(Motor.alterarPorta(obra.planta, x.id, { tipo: valor, largura: valor === 'janela' ? null : 900, acab: undefined, corte: undefined }), true);
       return;
     }
     trocar(Motor.alterarPorta(obra.planta, x.id, v === 'virar' ? { giro: ((x.giro || 0) + 1) % 4 } : { [campo]: campo === 'corte' ? valor === 'true' : valor }), true);
@@ -728,11 +1054,11 @@ const acoes = {
   passo(v) {
     if (v !== 'desenho' && !obra.areas.length) return;
     etapa = v; pt = null; porLetra(); pulados.clear(); aviso = ''; texto = '';
-    if (v === 'medidas') { const l = obra.areas.slice().sort((a, b) => a.n - b.n), a = l.find((o) => !feita(o) || aPedir(o).length) || l[0]; sel = null; focar(a); return; }
+    if (v === 'medidas') { const l = obra.areas.slice().sort((a, b) => a.n - b.n), a = l.find((o) => !feita(o) || aPedir(o).length) || l[0]; sel = null; abrirEmProporcao(() => focar(a)); return; }
     sel = null; mostrar(true);
   },
-  abrir(id) { etapa = 'medidas'; sel = null; porLetra(); pulados.clear(); focar(obra.areas.find((a) => a.id === id)); },
-  volta() { const x = passado.pop(); if (!x) return; obra = JSON.parse(x); aviso = ''; texto = ''; porLetra(); pulados.clear(); if (etapa !== 'desenho' && !obra.areas.length) etapa = 'desenho'; if (etapa === 'medidas' && !area()) { acoes.passo('medidas'); return; } salvar(); mostrar(); },
+  abrir(id) { etapa = 'medidas'; sel = null; porLetra(); pulados.clear(); abrirEmProporcao(() => focar(obra.areas.find((a) => a.id === id))); },
+  volta() { const x = passado.pop(); if (!x) return; const nos = JSON.stringify(obra.planta.nos); obra = JSON.parse(x); aviso = ''; alerta = null; texto = ''; porLetra(); pulados.clear(); if (etapa !== 'desenho' && !obra.areas.length) etapa = 'desenho'; if (etapa === 'medidas' && !area()) { acoes.passo('medidas'); return; } salvar(); mostrar(etapa === 'medidas' && nos !== JSON.stringify(obra.planta.nos)); },
   nomear() { abrirFolha(`<h2>Que área é esta?</h2><div class="nomes">${NOMES.map(nomeLivre).map((x) => `<button data-a="nome" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><form id="outro"><label for="nome">Outro nome</label><div class="linha"><input id="nome" autocomplete="off" maxlength="30"><button class="b">Usar</button></div></form><button class="b sec" data-a="fora">${area().fora ? 'Medir esta área' : 'Não medir esta área'}</button><button class="link" data-a="fecharFolha">Cancelar</button>`); },
   nome(n) { lembrar(); const a = area(); a.nome = n; if (/^(banheiro|lavabo|wc)/i.test(n)) a.fora = true; fecharFolha(); salvar(); mostrar(); },
   fora() {
@@ -777,15 +1103,27 @@ const acoes = {
   fecharFolha,
   escolher3d() { M.escolher(escolhaNaTela()); marcarEscolha(); },
   tecla(t) {
-    aviso = '';
+    aviso = ''; alerta = null;
     const a = area(), it = itemSel();
+    let antes = null;
+    /** a medida e o ajuste do desenho são um passo só (um desfazer) */
+    const gravarParede = (mm) => {
+      const i = ativa;
+      lembrar(); medir(obra, a, i, mm);
+      const r = ajustarDesenho();
+      antes = r.antes;
+      alerta = { id: a.id, i, alinhou: !r.travado };
+      salvar();
+    };
     if (t === 'x') texto = texto.slice(0, -1);
     else if (t === 'pular') {
       if (it) { if (it.valor != null) medirItem(it, null); pulados.add(it.k); item = proximoItem(a, it.k) || (feita(a) ? it.k : null); }
-      else { if (a.paredes[ativa].medida != null) { lembrar(); medir(obra, a, ativa, null); } ativa = proxima(a, ativa); salvar(); }
+      else { if (a.paredes[ativa].medida != null) gravarParede(null); else salvar(); ativa = proxima(a, ativa); }
       texto = '';
     } else if (t === 'ok') {
-      if (!texto) {
+      // campo vazio com sugestão na tela: OK aceita
+      const sug = !texto && !it && sugestaoDe(obra, a, ativa);
+      if (!texto && !sug) {
         if (it && it.valor == null && !pulados.has(it.k)) aviso = 'Digite a medida em metros';
         else if (!feita(a)) aviso = resolver(a).fechamento.situacao === 'erro' ? 'Não fecha. Toque numa parede e corrija.' : 'Digite a medida em metros';
         else if (aPedir(a).length) item = proximoItem(a, item);
@@ -793,7 +1131,7 @@ const acoes = {
         mostrar();
         return;
       }
-      const mm = Motor.lerMedida(texto);
+      const mm = sug ? sug.mm : Motor.lerMedida(texto);
       if (mm == null || mm < 50) { aviso = 'Medida inválida'; quadro(); return; }
       texto = '';
       if (it) {
@@ -802,12 +1140,13 @@ const acoes = {
         // sem próximo item, o foco fica neste: o número seguinte não pode cair numa parede já medida
         if (grande) aviso = GRANDE; else if (larga) aviso = 'Mais larga que a parede. Confira.'; else item = proximoItem(a, it.k) || (feita(a) ? it.k : null);
       } else {
-        lembrar(); medir(obra, a, ativa, mm); ativa = proxima(a, ativa); salvar();
+        gravarParede(mm); ativa = proxima(a, ativa);
         if (feita(a)) item = proximoItem(a);
       }
     } else if (t === ',') { if (!texto.includes(',')) texto = (texto || '0') + ','; }
     else if (texto.length < 6) texto += t;
     mostrar();
+    animar(antes);
   },
   menu() { if (M) { M.sair(); return; } abrirFolha('<h2>Modelo de teste</h2><p>O desenho fica guardado só neste aparelho. Ainda não use em visita de cliente.</p><button class="b sec" data-a="exemplo">Abrir casa de exemplo</button><button class="b sec" data-a="limpar">Folha em branco</button><button class="link" data-a="fecharFolha">Fechar</button>'); },
   limpar() { lembrar(); obra = vazia(); etapa = 'desenho'; ferr = 'parede'; sel = null; porLetra(); pulados.clear(); aviso = ''; fecharFolha(); salvar(); mostrar(true); },
@@ -826,19 +1165,19 @@ const acoes = {
     salvar(); mostrar(true);
   }
 };
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) acoes[b.dataset.a](b.dataset.v); });
-document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.id === 'medida') { texto = $('campo').value.trim(); acoes.tecla('ok'); return; } const n = $('nome').value.trim(); if (n) acoes.nome(nomeLivre(n)); });
-document.addEventListener('input', (e) => { if (e.target.id === 'alt3d') { altP = +e.target.value; if (tres) tres.paredes(altP); return; } if (e.target.id !== 'campo') return; texto = e.target.value = e.target.value.replace('.', ',').replace(/[^\d,]/g, '').slice(0, 6); const v = $('vai'); v.textContent = !texto && v.dataset.seguir || 'OK'; desenhar(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { pararAnimacao(); acoes[b.dataset.a](b.dataset.v); } });
+document.addEventListener('submit', (e) => { e.preventDefault(); pararAnimacao(); if (e.target.id === 'medida') { texto = $('campo').value.trim(); acoes.tecla('ok'); return; } const n = $('nome').value.trim(); if (n) acoes.nome(nomeLivre(n)); });
+document.addEventListener('input', (e) => { if (e.target.id === 'alt3d') { altP = +e.target.value; if (tres) tres.paredes(altP); return; } if (e.target.id !== 'campo') return; texto = e.target.value = e.target.value.replace('.', ',').replace(/[^\d,]/g, '').slice(0, 6); const v = $('vai'); v.textContent = !texto && v.dataset.seguir || 'OK'; if ($('sug')) $('sug').style.visibility = texto ? 'hidden' : ''; desenhar(); });
 mesa.addEventListener('change', () => { texto = ''; mostrar(); });
 document.addEventListener('keydown', (e) => {
   if (!$('cliente').hidden) { if (e.key === 'Escape') acoes.sair3d(); return; }
   if (!$('folha').hidden) { if (e.key === 'Escape') fecharFolha(); return; }
   if (etapa !== 'medidas' || mesa.matches || e.target.closest('button, input')) return;
   const t = /^\d$/.test(e.key) ? e.key : { ',': ',', '.': ',', Backspace: 'x', Enter: 'ok' }[e.key];
-  if (t) { e.preventDefault(); acoes.tecla(t); }
+  if (t) { e.preventDefault(); pararAnimacao(); acoes.tecla(t); }
 });
-$('ver').onclick = () => { ver = !ver; mostrar(); };
-$('enq').onclick = () => { enquadrarTudo(); desenhar(); };
+$('ver').onclick = () => { pararAnimacao(); ver = !ver; mostrar(); };
+$('enq').onclick = () => { anim = null; enquadrarTudo(); desenhar(); };
 
 /* ---------- dedo */
 const dedos = new Map(); let g = null;
@@ -849,7 +1188,10 @@ svg.addEventListener('pointerdown', (e) => {
   if (dedos.size === 2) { const [a, b] = [...dedos.values()]; vivo = null; previa = null; g = { t: 'zoom', d: dist(a, b) || 1, m: mundo((a.x + b.x) / 2, (a.y + b.y) / 2), w: vista.w }; desenhar(); return; }
   if (dedos.size > 2) return;
   const p = mundo(e.clientX, e.clientY), k = px();
-  g = { t: 'pan', p, cx: e.clientX, cy: e.clientY, v: { ...vista }, andou: false, pts: [p] };
+  // toque durante a animação: vale o que estava na tela; depois o desenho pula para o fim
+  const visto = anim ? { areas: obraNoCaminho().areas, etq: etqItens, k } : null;
+  if (visto) { pararAnimacao(); desenhar(); }
+  g = { t: 'pan', p, cx: e.clientX, cy: e.clientY, v: { ...vista }, andou: false, pts: [p], visto };
   if (etapa !== 'desenho') return;
   if (ferr === 'parede' || ferr === 'apagar') g.t = 'traco';
   if (ferr === 'movel') {
@@ -921,14 +1263,15 @@ function soltou(e) {
     return;
   }
   if (q.andou) return;
-  const a = obra.areas.filter((o) => Motor.dentro(q.p, o.v)).sort((x, y) => chao(x.v) - chao(y.v))[0];
+  const vistas = q.visto ? q.visto.areas : obra.areas, real = (o) => o && obra.areas.find((x) => x.id === o.id);
+  const a = vistas.filter((o) => Motor.dentro(q.p, o.v)).sort((x, y) => chao(x.v) - chao(y.v))[0];
   if (etapa === 'resumo') { if (a) acoes.abrir(a.id); return; }
-  const et = etqItens.find((t) => Math.abs(t.x - q.p.x) <= t.w / 2 + 6 * k && Math.abs(t.y - q.p.y) <= 22 * k);
+  const et = (q.visto ? q.visto.etq : etqItens).find((t) => Math.abs(t.x - q.p.x) <= t.w / 2 + 6 * k && Math.abs(t.y - q.p.y) <= 22 * k);
   if (et && area()) { item = et.k; texto = ''; aviso = ''; mostrar(); return; }
   // o lado da parede em que se toca diz de qual área é a medida; tocar no meio de outra área muda para ela
-  const m = area(), perto = (o) => { let r = null; o.v.forEach((c, i) => { const d = naParede(q.p, c, o.v[(i + 1) % o.v.length]).d; if (d < 44 * k && (!r || d < r.d)) r = { i, d }; }); return r; };
+  const m = vistas.find((o) => o.id === sel), t = q.visto ? q.visto.k : k, perto = (o) => { let r = null; o.v.forEach((c, i) => { const d = naParede(q.p, c, o.v[(i + 1) % o.v.length]).d; if (d < 44 * t && (!r || d < r.d)) r = { i, d }; }); return r; };
   const alvo = a || m, w = perto(alvo);
-  if (alvo === m) { if (w) focar(m, w.i); } else { const n = perto(m); if (n && n.d < 12 * k) focar(m, n.i); else focar(alvo, w ? w.i : null); }
+  if (alvo === m) { if (w) focar(real(m), w.i); } else { const n = perto(m); if (n && n.d < 12 * t) focar(real(m), n.i); else focar(real(alvo), w ? w.i : null); }
 }
 svg.addEventListener('pointerup', soltou); svg.addEventListener('pointercancel', soltou);
 ['touchstart', 'touchmove', 'gesturestart'].forEach((t) => svg.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
@@ -936,15 +1279,15 @@ svg.addEventListener('wheel', (e) => { e.preventDefault(); const p = mundo(e.cli
 $('menu').innerHTML = ic(M ? 'voltar' : 'menu'); if (M) $('menu').setAttribute('aria-label', 'Voltar para as visitas'); $('enq').innerHTML = ic('enquadra'); $('volta').innerHTML = ic('desfaz');
 let alt = 0;
 // muda a altura da folha (troca de etapa, girar o aparelho): só reenquadra fora do desenho, para não pular na mão
-const obs = new ResizeObserver(() => { if (alt !== svg.clientHeight && !g && (etapa !== 'desenho' || !alt)) enquadrarTudo(); alt = svg.clientHeight; desenhar(); }); obs.observe(svg);
+const obs = new ResizeObserver(() => { if (alt !== svg.clientHeight && !g && (etapa !== 'desenho' || !alt)) { enquadrarTudo(); if (anim) anim.para = { ...vista }; } alt = svg.clientHeight; desenhar(); }); obs.observe(svg);
 mostrar(true);
 /* ---------- ligação com o aplicativo */
 if (M) M.ligar({
-  Motor, resolver, pronto, feita, nomeDe, emAberto, portaSvg, ic, conta, siglaPorta, cantosMovel, ladosBaguete,
+  Motor, resolver, pronto, feita, nomeDe, emAberto, portaSvg, tamanhoPorta, ic, conta, siglaPorta, cantosMovel, ladosBaguete,
   /** troca de obra sem recarregar: nada da anterior (inclusive o desfazer) pode sobrar */
   abrir(desenho, escolha) {
     obra = desenho ? JSON.parse(JSON.stringify(desenho)) : vazia();
-    etapa = 'desenho'; ferr = 'parede'; sel = null; ativa = 0; texto = ''; ver = false; aviso = ''; passado = []; vivo = null; pt = null; porLetra(); pulados.clear(); etqItens = []; g = null; dedos.clear(); alt = 0;
+    etapa = 'desenho'; ferr = 'parede'; sel = null; ativa = 0; texto = ''; ver = false; aviso = ''; alerta = null; anim = null; passado = []; vivo = null; pt = null; porLetra(); pulados.clear(); etqItens = []; g = null; dedos.clear(); alt = 0;
     const l = escolha ? PISOS.findIndex((x) => x.id === escolha.linhaId) : -1, c = l < 0 ? null : PISOS[l].cores.find((x) => x.nome === escolha.cor);
     linhaP = c ? l : 0; corP = c || PISOS[0].cores[0]; rodaP = escolha ? escolha.rodape : 'branco'; altP = 1.05; tomP = 0; secaoP = 'piso';
     $('folha').hidden = true; if (tres) acoes.sair3d();
